@@ -1,0 +1,194 @@
+/* Desktop frame shared by chat, Orchestrator and the local Muse form. */
+:root {
+  --bg:#101114; --rail:#151619; --surface:#1b1d22; --raised:#23252b; --hover:#26282e;
+  --edge:#363940; --line:#27292f; --strip:#17191e; --control:#373b45;
+  --ink:#f4f5f8; --text:#d9dce4; --muted:#a2a8b5; --faint:#9299a8;
+  --accent:#a8bfff; --accent-ink:#132141; --selected:#262f45; --switch:#89a8ff;
+  --rail-w:clamp(208px,19vw,244px); --pane-w:clamp(222px,19.5vw,262px);
+  --shadow:0 8px 28px #0002,0 2px 5px #0001;
+}
+:root[data-theme=light] {
+  --bg:#fff; --rail:#f6f7f9; --surface:#fff; --raised:#eef0f4; --hover:#e9ecf1;
+  --edge:#d3d8e1; --line:#e4e7ec; --strip:#f8f9fb; --control:#dce1e9;
+  --ink:#1c2027; --text:#323844; --muted:#586170; --faint:#687181;
+  --accent:#345bb7; --accent-ink:#fff; --selected:#e5ecfd; --switch:#4168d2;
+  --shadow:0 8px 26px #344a720c,0 2px 6px #344a7208;
+}
+#main {container-type:inline-size}
+#rail {padding:0 11px 9px}
+.rail-top,#toolbar,.inspect-head {height:52px;flex:none}
+.rail-top {gap:9px;padding:0 0 0 8px}
+.rail-top b {font-weight:620;letter-spacing:-.5px;font-size:17px}
+#rail nav {margin:8px 0 16px;gap:3px}
+#rail .navbtn {font-size:13px;line-height:19px;border-radius:8px;gap:10px;padding-inline:10px}
+#rail .navbtn.new-chat {background:var(--raised);box-shadow:inset 0 0 0 1px var(--edge);padding-block:9px;margin-bottom:4px}
+#rail .navbtn.new-chat:hover {background:var(--control)}
+#rail kbd {font-size:11px;color:var(--faint);letter-spacing:0}
+#rail .navbtn[aria-current=page] {background:var(--selected);color:var(--ink);font-weight:530}
+#rail .navbtn[aria-current=page] i,#rail .new-chat i {color:var(--accent)}
+.group-title {padding-top:8px;border-top:1px solid var(--line);margin-top:3px}
+.group-title button:first-child {background:none;padding-left:9px;gap:5px;font-size:12px;font-weight:550}
+.group-title button:first-child:hover {color:var(--ink)}
+#convList {max-height:clamp(110px,29vh,320px);margin-bottom:8px}
+.conv-item small {font-size:11px}
+#rail .conv-item {padding-right:2px}
+#rail .conv-item[aria-current=true] {background:var(--hover)}
+#rail .project-item {font-size:12.8px}
+#rail .rail-foot {display:grid;grid-template-columns:1fr 32px;gap:1px;padding-top:8px}
+#rail #quota {grid-column:1 / -1}
+#rail .rail-foot .navbtn {min-height:32px}
+#quota.active:after {content:'';background:var(--danger);width:6px;height:6px;margin-left:auto;border-radius:50%}
+#toolbar,.inspect-head {border-bottom:1px solid var(--line);gap:4px;padding-inline:14px}
+#toolbar button {font-size:12.5px}
+#inspectToggle {margin-left:4px}
+#inspectToggle[aria-expanded=true] {background:var(--raised);color:var(--ink)}
+.crumb-title,#folderTitle {display:flex;align-items:center;gap:8px;color:var(--text);font-weight:550;font-size:13px;min-width:0;padding:0 4px;white-space:nowrap}
+.crumb-title i {color:var(--muted)}
+#threadTitle {color:var(--muted);font-size:12.5px;flex-shrink:2;min-width:0;max-width:46%}
+#threadTitle:before {content:'/';margin-right:10px;color:var(--faint)}
+.planning #threadTitle,.planning #directTitle {display:none}
+#toChat {color:var(--accent)}
+#main.empty #workspace {justify-content:safe center;padding-block:16px clamp(20px,7vh,82px)}
+#main.empty #dock {width:min(694px,90%)}
+#lockup {flex-direction:column;gap:10px;margin-bottom:clamp(20px,4vh,38px)}
+#lockup h1 {font:580 clamp(23px,4.35cqw,31px)/1.28 'Segoe UI Variable Display','Segoe UI',sans-serif;letter-spacing:-.95px;text-align:center}
+.relay-art {display:grid;place-items:center;width:min(100%,580px);height:clamp(70px,11vh,96px);position:relative}
+.relay-art:before {content:'';background:radial-gradient(ellipse,#648eff15,transparent 68%);position:absolute;inset:-45% 6% -40%;pointer-events:none}
+.ribbon {width:100%;height:100%;opacity:.82;position:absolute;inset:0;pointer-events:none}
+.hero-mark {position:relative;filter:drop-shadow(0 4px 16px #6494ff28)}
+#composer {display:flex;flex-direction:column;background:none;box-shadow:none}
+.entry-box {padding:14px 13px 11px;margin:0;border-radius:19px;background:var(--surface);border:1px solid var(--edge);box-shadow:var(--shadow)}
+.entry-box:focus-within,.plan-box:focus-within {border-color:color-mix(in srgb,var(--accent) 48%,var(--edge));box-shadow:var(--shadow),0 0 0 2px #83a4ff0a}
+#prompt {font-size:15px;line-height:23px;margin-bottom:8px;padding:0 5px}
+#main.empty #prompt {min-height:66px}
+.tools {gap:5px}
+#model {font-size:12.8px;padding-inline:7px;gap:6px;min-width:0}
+#model .i-route {color:var(--accent)}
+#more {border-radius:50%;background:var(--raised)}
+#more:hover {background:var(--control)}
+#send {width:32px;height:32px}
+#send:disabled {background:var(--control);color:var(--muted)}
+#send:enabled {background:var(--ink);color:var(--bg)}
+#send:enabled:hover {background:var(--accent);color:var(--accent-ink)}
+#send:has(.i-stop) {background:var(--danger);color:var(--bg)}
+.composer-bar {order:2;padding:6px 0 0;gap:2px}
+.composer-bar button {font-size:12px;max-width:min(45%,250px)}
+#quickStart {display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:11px auto 0}
+#ctxCheckout.readonly {color:var(--accent);background:var(--selected)}
+#toast {top:7px;bottom:auto;max-width:min(480px,70%);font-size:12.5px;padding:8px 13px;line-height:1.4}
+@media(min-width:801px){
+  #shell:not(.collapsed)~#toast:not(.warn) {left:10px;transform:none;top:auto;bottom:94px;max-width:calc(var(--rail-w) - 20px);text-wrap:pretty}
+}
+#quickStart button {gap:7px;border:1px solid var(--line);padding:7px 13px;border-radius:20px;font-size:12.5px;color:var(--text);background:var(--strip)}
+#quickStart button:hover {border-color:var(--edge);background:var(--raised)}
+#quickStart .i-workflow {color:var(--accent)}
+#quickStart .i-code {color:var(--success)}
+#quickStart .i-chart {color:light-dark(#9154bc,#c09bf6)}
+#disclosure {font-size:11.5px;line-height:1.5;color:var(--faint);margin-top:5px;text-wrap:balance}
+#main.empty #disclosure {margin-top:18px}
+#main.empty #quickStart[hidden] {display:flex!important;visibility:hidden;pointer-events:none}
+#main.empty #quickStart[hidden] button {visibility:hidden}
+.relay-thread .rt-user .rt-body {background:var(--raised);border-radius:16px 16px 5px 16px}
+.relay-thread .rt-head .rt-icon {background:var(--selected);border-radius:8px;padding:5px}
+/* The agent panel shares the chat's order, settings and context estimate. */
+#inspector {flex:none;display:flex;flex-direction:column;width:var(--pane-w);border-left:1px solid var(--line);background:var(--rail);font-size:13px}
+.inspect-head {display:flex;align-items:center;gap:8px;color:var(--muted);padding:0 10px 0 17px}
+.inspect-head h2 {font-size:13.5px;letter-spacing:-.15px;font-weight:600}
+.inspect-body {padding:0 17px 10px;flex:1}
+.inspect-body section {padding-block:19px}
+.inspect-body section+section:not([hidden]) {border-top:1px solid var(--line)}
+#routingInfo {border-top:none}
+#inspector h3 {margin:0;color:var(--muted);font-size:12px;font-weight:550;letter-spacing:.01em}
+.section-head,.usage-count {display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:12px;color:var(--muted)}
+#routeEdit,#inspectCompact {font-size:11.5px;color:var(--accent);margin:-4px -6px;padding:4px 6px;min-height:24px}
+#routeList,#planList {margin-top:12px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.route-step,#bridgeCheck,.jump-task {display:flex;align-items:center;gap:10px;text-align:left;position:relative;min-width:0}
+.route-step:not(:last-child):before {content:'';position:absolute;left:15px;top:calc(50% + 16px);height:calc(100% - 17px);border-left:1px dashed var(--edge)}
+.route-logo {width:31px;height:31px;border-radius:10px;background:var(--raised);border:1px solid var(--edge)}
+.route-step[data-provider=gemini] .route-logo {background:color-mix(in srgb,var(--accent) 12%,var(--rail));border-color:color-mix(in srgb,var(--accent) 22%,var(--rail))}
+.route-step[data-provider=claude] .route-logo {background:color-mix(in srgb,#ef8856 10%,var(--rail));border-color:color-mix(in srgb,#ef8856 20%,var(--rail))}
+.route-label {display:grid;grid-template-columns:minmax(0,1fr);min-width:0;flex:1;gap:1px}
+.route-label strong,#bridgeCheck,.plan-label {font-size:13px;color:var(--ink);font-weight:550}
+.route-label small,#bridgeCheck small,#planList small {display:block;font-size:11.5px;font-weight:400;color:var(--muted)}
+.lead-flag {color:var(--accent);background:var(--selected);font-weight:500;font-size:10.5px;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.route-step:has(.route-percent) .lead-flag {display:none}
+.route-percent {font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.route-percent.low,#bridgeCheck [data-tone=error] {color:var(--danger)}
+#bridgeCheck [data-tone=success] {color:var(--success)}
+#routeOptions h3,#bridgeInfo h3 {margin-bottom:8px}
+#routeOptions {padding-bottom:13px}
+.ins-option {justify-content:space-between;width:calc(100% + 14px);padding:7px;margin-inline:-7px;min-height:33px;font-size:12.5px}
+.ins-option .toggle {width:27px;height:16px;padding:3px;background:var(--control)}
+.ins-option .toggle:after {width:10px;height:10px;background:var(--muted)}
+.ins-option[aria-checked=true] .toggle {background:var(--switch)}
+.ins-option[aria-checked=true] .toggle:after {transform:translateX(11px);background:var(--accent-ink)}
+#usageTrack {background:var(--control);margin:11px 0 7px;height:4px;--bar:var(--accent)}
+.usage-count {font-size:11.5px}
+#bridgeCheck {padding:6px 7px;margin:0 -7px;width:calc(100% + 14px);gap:11px}
+#bridgeCheck i {color:var(--muted)}
+#bridgeCheck .i-muse {color:var(--accent)}
+#planList {gap:5px}
+.jump-task {width:calc(100% + 14px);margin-inline:-7px;padding:7px;justify-content:start}
+.jump-task[aria-current=step] {background:var(--selected);color:var(--accent)}
+.jump-task[aria-current=step] .task-number {color:var(--accent);background:var(--rail)}
+/* The central column responds to the available space after both sidebars. */
+#flow {padding-inline:clamp(18px,5%,55px)}
+.flow-page {margin-top:clamp(18px,4vh,48px)}
+.flow-head h1 {font-size:27px;font-weight:590;letter-spacing:-.85px}
+.roles {padding:17px 0;margin:19px 0 22px}
+.role-name>i {background:var(--selected);border-radius:10px}
+.role-name:last-child>i {background:color-mix(in srgb,var(--success) 12%,var(--bg))}
+.role-name strong {font-weight:550;font-size:13.5px}
+.plan-box {padding:17px;box-shadow:var(--shadow)}
+#planGoal {padding:5px 0;font-size:15px}
+.task.current {background:var(--strip);border-radius:13px}
+.task-body pre,.round-item pre {background:var(--bg)}
+.lane-pill.lock {border:none;background:transparent}
+.recipe-chip {border-radius:9px;max-width:100%}
+.recipe-apply {flex-shrink:1;overflow:hidden;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#flow .flow-page .task {scroll-margin-top:14px}
+@media(max-width:1079px){
+  #inspector {position:fixed;inset:0 0 0 auto;z-index:40;width:min(274px,92vw);box-shadow:-10px 0 36px #0002}
+}
+@container(max-width:750px){
+  #notes span,#handoff span {display:none}
+  #folderTitle {max-width:34%}
+  .role-name {gap:6px}
+  .role-name>i {width:29px;height:30px}
+  .role-name strong {font-size:13px}
+  .task-body {padding-left:19px}
+  #model {max-width:48%}
+  #policyBtn {padding-inline:6px}
+  #toolbar {padding-inline:12px}
+}
+@container(max-width:610px){
+  .roles .role-name>i,.tools:has(#counter:not([hidden])) #policyBtn span,#compactBtn:not([hidden])+#policyBtn span {display:none}
+  .role-name small {font-size:11.5px}
+  #threadTitle {display:none}
+  #quickStart {gap:6px}
+  #quickStart button {padding:6px 10px;font-size:12px}
+}
+@container(max-width:490px){
+  #toolbar {gap:1px;padding-inline:6px}
+  #policyBtn span,.tools #counter {display:none}
+  #quickStart button {padding:6px 8px}
+  #quickStart i {display:none}
+  #main.empty #dock {width:calc(100% - 28px)}
+}
+@media(max-height:615px){
+  .rail-top,#toolbar,.inspect-head {height:44px}
+  #rail nav {gap:1px;margin-block:4px 8px}
+  #rail .navbtn {padding-block:5px;min-height:31px}
+  .inspect-body section {padding-block:14px}
+  #routeList {gap:9px}
+  #lockup {margin-bottom:16px;gap:2px}
+  #main.empty #workspace {padding-block:8px 18px}
+  #main.empty #prompt {min-height:46px}
+  #main.empty #disclosure {margin-top:10px}
+  #quickStart {margin-top:6px}
+  .relay-art {height:64px}
+  .hero-mark {width:40px;height:36px}
+}
+@media(max-height:445px){#lockup{display:none}}
+#autoSkillInfo {font-size:13px;padding-block:7px;display:flex;justify-content:space-between;gap:6px}
+#autoSkillInfo span {color:var(--success);font-size:12px}

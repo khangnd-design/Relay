@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi" data-theme="%%theme%%">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Relay</title>
+<style>%%style.css%%
+%%transcript.css%%
+%%flow.css%%
+%%shell.css%%</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" width="0" height="0"><defs>
+  <linearGradient id="upper" x1="0" x2="1" y1="0.9" y2="0.18"><stop stop-color="#5c7bff"/><stop offset=".46" stop-color="#7db9ff"/><stop offset="1" stop-color="#72edda"/></linearGradient>
+  <linearGradient id="lower" x1="1" x2="0" y1=".1" y2="1"><stop stop-color="#5590fe"/><stop offset=".55" stop-color="#9782ff"/><stop offset="1" stop-color="#d4acff"/></linearGradient>
+  <symbol id="mark" viewBox="0 0 52 46"><path fill="url(#upper)" d="M2 19 18.5 2.5A7 7 0 0 1 23.5.5h9a7 7 0 0 1 5 2L46 11H32.5L25 18.5 16 27.5a6.8 6.8 0 0 1-9.5 0L2 23a2.9 2.9 0 0 1 0-4Z"/><path fill="url(#lower)" d="M50 27 33.5 43.5a7 7 0 0 1-5 2h-9a7 7 0 0 1-5-2L6 35h13.5L27 27.5l9-9a6.8 6.8 0 0 1 9.5 0L50 23a2.9 2.9 0 0 1 0 4Z"/></symbol>
+</defs></svg>
+<button class="skip" id="skip">Đến ô nhập</button>
+<div id="shell">
+  <div id="scrim" hidden></div>
+  <aside id="rail" aria-label="Điều hướng">
+    <div class="rail-top"><svg width="23" height="21" aria-hidden="true"><use href="#mark"/></svg><b>Relay</b><span class="spacer"></span><button data-i="sidebar" title="Thu gọn thanh bên (Ctrl+B)" id="collapse"></button></div>
+    <nav>
+      <button id="newChat" class="navbtn new-chat" data-lock><i data-i="plus"></i>Hội thoại mới<kbd>Ctrl ⇧ N</kbd></button>
+      <button id="searchNav" class="navbtn"><i data-i="search"></i>Tìm kiếm<kbd>Ctrl K</kbd></button>
+      <button id="directChat" class="navbtn" data-lock><i data-i="chat"></i>Chat trực tiếp</button>
+      <button id="projectPlan" hidden class="navbtn" data-lock><i data-i="workflow"></i>Kế hoạch<kbd>Ctrl J</kbd></button>
+    </nav>
+    <div id="convGroup" class="group-title" hidden><button id="foldConv" aria-controls="convList" aria-expanded="true">Hội thoại<i data-i="chevron-down" data-size="14"></i></button></div>
+    <div id="convList" class="scroll" role="group" aria-labelledby="foldConv" hidden></div>
+    <div class="group-title"><button id="fold">Dự án gần đây<i data-i="chevron-down" data-size="14"></i></button><button data-lock id="addProject" data-i="folder-plus" title="Mở thư mục dự án (Ctrl+O)"></button></div>
+    <div id="recent" class="scroll"></div>
+    <div class="rail-foot">
+      <button class="navbtn" id="quota" title="Xem hạn mức và sức khỏe dịch vụ"><i data-i="route"></i>Hạn mức</button>
+      <button class="navbtn" id="settings" data-lock><i data-i="settings"></i>Cài đặt</button>
+      <button data-i="keyboard" title="Phím tắt (Ctrl+/)" id="keys"></button>
+    </div>
+  </aside>
+  <main id="main" class="empty">
+    <header id="toolbar">
+      <button data-i="sidebar" id="expand" title="Mở thanh bên (Ctrl+B)"></button>
+      <button id="toChat" hidden data-lock><i data-i="chat"></i>Hội thoại</button>
+      <div id="directTitle" class="crumb-title"><i data-i="chat" data-size="15"></i>Chat trực tiếp</div>
+      <div id="folderTitle" class="crumb-title" hidden><i data-i="folder" data-size="16"></i><span id="crumb" class="ellipsis"></span></div>
+      <span id="threadTitle" class="ellipsis" hidden></span>
+      <span class="spacer"></span>
+      <button id="notes" data-lock hidden title="Ghi chú dự án (Ctrl+N)"><i data-i="notes"></i><span>Ghi chú</span></button>
+      <button id="handoff" data-lock hidden title="Tiến độ và bàn giao dự án"><i data-i="route"></i><span>Bàn giao</span></button>
+      <button id="export" data-i="export" title="Xuất hội thoại Markdown (Ctrl+E)"></button>
+      <button id="theme" data-i="sun" title="Chuyển sang giao diện sáng"></button>
+      <button id="inspectToggle" data-i="split" aria-controls="inspector" aria-expanded="false" title="Bảng điều phối (Ctrl+I)"></button>
+    </header>
+    <div id="workspace">
+      <div id="scroller" class="scroll" tabindex="0" aria-label="Lịch sử trò chuyện"></div>
+      <div id="dock">
+        <div id="welcome">
+          <div id="lockup">
+            <div class="relay-art" aria-hidden="true">
+              <svg viewBox="0 0 580 96" width="580" height="96" class="ribbon">
+                <defs><linearGradient id="tide"><stop stop-color="#6ba2ff" stop-opacity="0"/><stop offset=".22" stop-color="#7691ff"/><stop offset=".39" stop-color="#a683ff"/><stop offset=".46" stop-color="#a3b7ff" stop-opacity="0"/><stop offset=".54" stop-color="#57d8e6" stop-opacity="0"/><stop offset=".65" stop-color="#4bceee"/><stop offset=".81" stop-color="#7096fe"/><stop offset="1" stop-color="#899eff" stop-opacity="0"/></linearGradient></defs>
+                <g id="tideLines" fill="none" stroke="url(#tide)" stroke-width=".9"/>
+              </svg>
+              <svg class="hero-mark" width="50" height="45"><use href="#mark"/></svg>
+            </div>
+            <h1>Bạn muốn làm gì hôm nay?</h1>
+          </div>
+        </div>
+        <div id="slashMenu" hidden class="popover scroll" role="listbox" aria-label="Lệnh nhanh và nhắc ngữ cảnh"></div>
+        <div id="composer">
+          <div class="composer-bar" aria-label="Ngữ cảnh hội thoại">
+            <button id="ctxFolder" data-lock aria-haspopup="true" title="Chọn thư mục dự án (Ctrl+O)"></button>
+            <button id="ctxCheckout" data-lock hidden aria-haspopup="true" title="Chọn chế độ thực thi cục bộ"></button>
+          </div>
+          <div class="entry-box">
+            <textarea id="prompt" class="scroll" aria-label="Yêu cầu cho AI" aria-controls="slashMenu" aria-autocomplete="list" rows="2" spellcheck="false" placeholder="Hỏi bất cứ điều gì, @ để nhắc skill, / cho lệnh nhanh…" autocomplete="off"></textarea>
+            <div class="tools">
+              <button id="more" title="Tùy chọn thêm" data-i="plus" data-size="20"></button>
+              <button id="model" data-lock aria-haspopup="true" title="Chọn model ưu tiên & xoay Gemini (Ctrl+Shift+G)"></button>
+              <span class="spacer"></span><span hidden id="counter"></span>
+              <button id="compactBtn" data-lock hidden title="Nén ngữ cảnh hội thoại (/compact)"></button>
+              <button id="policyBtn" data-lock aria-haspopup="true" title="Tùy chọn điều phối (Turbo / Cân bằng / Thủ công / Chỉ đọc)"></button>
+              <button id="send" data-i="arrow-up" data-size="19" title="Gửi yêu cầu (Enter)" disabled></button>
+            </div>
+          </div>
+        </div>
+        <div id="quickStart" role="group" aria-label="Gợi ý để bắt đầu">
+          <button data-starter="plan"><i data-i="workflow" data-size="15"></i>Lập kế hoạch</button>
+          <button data-starter="code"><i data-i="code" data-size="16"></i>Viết mã</button>
+          <button data-starter="analyze"><i data-i="chart" data-size="15"></i>Phân tích</button>
+        </div>
+        <div id="disclosure"></div>
+      </div>
+    </div>
+    <section id="flow" class="scroll" aria-label="Orchestrator" hidden></section>
+  </main>
+  <aside id="inspector" aria-label="Điều phối agent" hidden>
+    <div class="inspect-head"><i data-i="sliders" data-size="16"></i><h2>Điều phối</h2><span class="spacer"></span><button id="inspectClose" data-i="x" title="Đóng bảng điều phối"></button></div>
+    <div class="inspect-body scroll">
+      <section id="planOverview" hidden>
+        <div class="section-head"><h3>Tiến độ</h3><span id="planTotal"></span></div>
+        <div id="planList"></div>
+      </section>
+      <section id="routingInfo">
+        <div class="section-head"><h3>Thứ tự model</h3><button id="routeEdit" data-lock aria-haspopup="true">Thay đổi</button></div>
+        <div id="routeList" aria-label="Thứ tự chuyển model"></div>
+      </section>
+      <section id="routeOptions">
+        <h3>Điều phối</h3>
+        <button class="ins-option" role="switch" id="switchFallback" data-lock>Tự chuyển model<span class="toggle"></span></button>
+        <div class="ins-option" id="autoSkillInfo">Skill tự động<span>Luôn bật</span></div>
+        <button class="ins-option" role="switch" id="switchLead" data-lock title="Neon High cho lượt sâu, Neon Medium cho lượt thường">Lead / Worker<span class="toggle"></span></button>
+      </section>
+      <section id="usageInfo">
+        <div class="section-head"><h3>Ngữ cảnh</h3><span id="usagePercent"></span></div>
+        <div class="track" id="usageTrack" role="meter" aria-label="Độ dài ngữ cảnh so với mốc nén" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+        <div class="usage-count"><span id="usageCount"></span><button id="inspectCompact" data-lock hidden>Nén</button></div>
+      </section>
+      <section id="bridgeInfo" hidden>
+        <h3>Kết nối Orchestrator</h3>
+        <button id="bridgeCheck" data-lock title="Kiểm tra kết nối Muse Bridge"><i data-i="muse" data-size="21"></i><span>Muse Bridge<small id="bridgeLabel">Kiểm tra kết nối</small></span><i data-i="refresh" data-size="14" class="end"></i></button>
+      </section>
+    </div>
+  </aside>
+</div>
+<div id="menu" hidden class="popover scroll"></div>
+<dialog id="modal" aria-labelledby="modalTitle"><div id="modalHead"><h2 id="modalTitle"></h2><button data-i="x" title="Đóng (Esc)" id="cancel"></button></div><div id="content" class="scroll"></div><div id="err" role="alert" hidden></div><div id="actions"></div></dialog>
+<dialog id="confirmDialog" aria-labelledby="askTitle"><h2 id="askTitle"></h2><p id="askText"></p><div class="confirm-actions"><button class="secondary" id="no" autofocus>Hủy</button><button id="yes" class="primary"></button></div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script>%%icons.js%%</script><script>%%transcript.js%%</script><script>%%app.js%%</script>
+</body></html>
