@@ -1,8 +1,11 @@
 """Offline provider boundary tests. No subprocess or account is used."""
+from io import BytesIO
+import json
+from threading import Event
 import unittest
 from unittest.mock import patch
 
-from providers import Decoder, environment, is_quota_error
+from providers import Decoder, Result, _run_cli, environment, is_quota_error
 
 
 def decoder(key='codex'):
@@ -26,6 +29,66 @@ def step(d, state, **fields):
 
 
 class ProviderBoundaries(unittest.TestCase):
+    def test_decoder_ignores_malformed_updates(self):
+        for key, event in [('codex', None), ('gemini', []),
+                           ('codex', {'type': 'item.completed'}),
+                           ('codex', {'type': 'item.completed', 'item': 'bad'}),
+                           ('codex', {'type': 'item.started', 'item': None}),
+                           ('gemini', {'event': 'step_update'}),
+                           ('gemini', {'event': 'step_update', 'step_update': 'bad'})]:
+            with self.subTest(event=event):
+                d = decoder(key)
+                d.feed(event)
+                self.assertIsNone(d.error)
+                self.assertFalse(d.pending)
+                self.assertFalse(d.completed)
+
+    def test_decoder_rejects_malformed_results(self):
+        for event in ({'event': 'result'}, {'event': 'result', 'result': None},
+                      {'event': 'result', 'result': {'status': 'SUCCESS', 'response': ['bad']}}):
+            with self.subTest(event=event):
+                d = decoder('gemini')
+                d.feed(event)
+                self.assertEqual(d.finish(0), Result('error', 'CLI trả về event result không hợp lệ.'))
+
+    def test_file_change_keeps_only_valid_paths(self):
+        actions = []
+        d = Decoder('codex', lambda kind, text: actions.append(text))
+        item(d, 'started', 'file_change', 'a', changes=None)
+        item(d, 'completed', 'file_change', 'a', changes=[None, 'bad', {}, {'path': 1}, {'path': 'src/a.py'}])
+        self.assertFalse(d.pending)
+        self.assertEqual(actions[-1], 'Đã chạy · Sửa tệp a.py')
+
+    def run_stream(self, key, events, emit=lambda *_: None):
+        with patch('providers.sp.Popen') as spawn:
+            proc = spawn.return_value
+            proc.poll.return_value = proc.returncode = 0
+            proc.stdin = BytesIO()
+            proc.stdout = BytesIO(b''.join(json.dumps(e).encode() + b'\n' for e in events))
+            proc.stderr = BytesIO()
+            return _run_cli(key, ['cli'], b'', '.', Event(), emit, direct=True)
+
+    def test_cli_handles_malformed_events_in_direct_chat(self):
+        result = self.run_stream('gemini', [{'event': 'step_update', 'step_update': 'bad'},
+                                            {'event': 'result'}])
+        self.assertEqual(result, Result('error', 'CLI trả về event result không hợp lệ.'))
+        result = self.run_stream('codex', [{'type': 'item.started', 'item': 'bad'},
+                                           {'type': 'item.completed', 'item': {'type': 'agent_message', 'text': 'OK'}},
+                                           {'type': 'turn.completed'}])
+        self.assertEqual(result, Result('ok', 'OK'))
+
+    def test_cli_redacts_unexpected_decoder_failure(self):
+        def fail_emit(*_):
+            raise RuntimeError('emit failed token=example01234567')
+
+        result = self.run_stream('codex', [
+            {'type': 'item.completed', 'item': {'type': 'agent_message', 'text': 'partial'}},
+            {'type': 'turn.completed'},
+        ], fail_emit)
+        self.assertEqual(result.state, 'error')
+        self.assertIn('emit failed', result.message)
+        self.assertNotIn('example01234567', result.message)
+
     def test_explicit_throttle_in_failed_event(self):
         self.assertFalse(is_quota_error('HTTP 429'))
         for key in ('codex', 'gemini', 'claude'):

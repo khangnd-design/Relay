@@ -18,6 +18,8 @@ import muse_mcp
 import project_state
 import relay_workflow as workflow
 
+NEW_CONSOLE = getattr(subprocess, 'CREATE_NEW_CONSOLE', 0)
+
 
 def _muse_cli():
     # Only the standalone interactive CLI. Never inspect its account or configuration.
@@ -233,7 +235,7 @@ class Bridge:
                         raise ValueError('Công việc không hợp lệ.')
                     _, _, task = workflow.current(self._app, job, ('sent',))
                     if task.get('channel') != 'web':
-                        raise ValueError('Hãy mở công việc bằng Muse Web trước.')
+                        raise ValueError('Hãy giao công việc qua luồng Muse Bridge trước khi gửi.')
                 text = _text(payload)
                 if _muse_preview(self._app, {'text': text}) != text:
                     raise ValueError('Yêu cầu có đường dẫn riêng hoặc thông tin nhạy cảm. Hãy lược bỏ trước khi gửi.')
@@ -401,7 +403,7 @@ class Bridge:
             if not launcher:
                 raise ValueError('Chưa tìm thấy Start-MuseBridge.cmd trong %LOCALAPPDATA%\\RelayMuseBridge.')
             subprocess.Popen(['cmd.exe', '/c', str(launcher)], cwd=str(launcher.parent),
-                             creationflags=subprocess.CREATE_NEW_CONSOLE)
+                             creationflags=NEW_CONSOLE)
             return True
         if action == 'spark_status':
             return app.spark.status()
@@ -464,7 +466,7 @@ class Bridge:
                 target.write_text(text + '\n', encoding='utf-8', newline='\n')
                 if cli:
                     subprocess.Popen([str(cli)], cwd=app.path, env=environment(),
-                                     creationflags=subprocess.CREATE_NEW_CONSOLE)
+                                     creationflags=NEW_CONSOLE)
             updated = app.board.update(app.path, board['id'], idx, 'dispatch', channel=channel)
             return dict(board=updated, **({'text': text} if channel == 'web' else {'path': str(target)}))
         if action == 'project_state':
@@ -499,7 +501,7 @@ class Bridge:
             if cli:
                 # The project is a working directory, never a shell argument. No prompt is submitted.
                 subprocess.Popen([str(cli)], cwd=app.path, env=environment(),
-                                 creationflags=subprocess.CREATE_NEW_CONSOLE)
+                                 creationflags=NEW_CONSOLE)
             return dest
         if action == 'muse_preview':
             return _muse_preview(app, payload)

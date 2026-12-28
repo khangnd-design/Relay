@@ -365,6 +365,8 @@ class Decoder:
             self.pending[update]+=1
 
     def feed(self,obj):
+        if not isinstance(obj,dict):
+            return
         if self.key=='codex':
             typ=obj.get('type')
             if typ=='turn.completed':
@@ -374,7 +376,9 @@ class Decoder:
             elif typ=='error':
                 self.last_error=_provider_error(obj)
             elif typ in ('item.completed','item.started'):
-                item=obj['item']
+                item=obj.get('item')
+                if not isinstance(item,dict):
+                    return
                 kind=item.get('type')
                 if kind in ('command_execution','file_change','web_search','image_generation',
                             'function_call','tool','tool_call') or str(kind).endswith('_tool_call'):
@@ -386,13 +390,19 @@ class Decoder:
                         self.final=msg
                     self.emit('text',self.buffer)
                 elif kind=='file_change':
-                    files=', '.join(Path(c['path']).name for c in item.get('changes',[]) if c.get('path'))
+                    changes=item.get('changes')
+                    if not isinstance(changes,list):
+                        changes=[]
+                    files=', '.join(Path(c['path']).name for c in changes
+                                    if isinstance(c,dict) and isinstance(c.get('path'),str) and c['path'])
                     self.action('Sửa tệp '+files,typ=='item.completed',item.get('status')=='failed')
                 elif kind=='command_execution':
                     code=item.get('exit_code')
                     self.action('Chạy lệnh'+(f' (mã {code})' if code is not None else ''),typ=='item.completed',item.get('status')=='failed')
         elif obj.get('event')=='step_update':
-            s=obj['step_update']
+            s=obj.get('step_update')
+            if not isinstance(s,dict):
+                return
             if s.get('step_type')=='agent_response' and s.get('text_delta'):
                 self.buffer+=s['text_delta']
                 self.emit('text',self.buffer)
@@ -406,7 +416,11 @@ class Decoder:
                 path=(params.get('Path') or params.get('path')) if isinstance(params,dict) else ''
                 self.action((name or 'Công cụ')+(' · '+Path(str(path)).name if path else ''),done,state!='DONE')
         elif obj.get('event')=='result':
-            r=obj['result']
+            r=obj.get('result')
+            if not isinstance(r,dict) or (r.get('status')=='SUCCESS' and not self.planning
+                                          and not isinstance(r.get('response',''),str)):
+                self.error=('CLI trả về event result không hợp lệ.',False)
+                return
             if r.get('status')=='SUCCESS':
                 self.completed=True
                 self.final=r.get('response','')
@@ -503,10 +517,11 @@ def _run_read_only_neon(level,prompt,folder,cancel,emit,*,schema=None):
 
 def _chat_tool_event(key,event):
     if key=='codex':
+        item=event.get('item')
         return (event.get('type') in ('item.started','item.updated','item.completed') and
-                (event.get('item') or {}).get('type') not in ('agent_message','reasoning','plan','error'))
-    return (event.get('event')=='step_update' and
-            (event.get('step_update') or {}).get('step_type')=='tool')
+                isinstance(item,dict) and item.get('type') not in ('agent_message','reasoning','plan','error'))
+    step=event.get('step_update')
+    return event.get('event')=='step_update' and isinstance(step,dict) and step.get('step_type')=='tool'
 
 
 def _run_cli(key,args,data,folder,cancel,emit,*,planning=False,direct=False):
@@ -556,7 +571,11 @@ def _run_cli(key,args,data,folder,cancel,emit,*,planning=False,direct=False):
                     # A provider reporting a tool in text-only mode must not continue or hand off.
                     if direct and _chat_tool_event(key,obj):
                         return Result('error','CLI báo sử dụng công cụ trong chế độ trò chuyện. Relay đã dừng.')
-                    dec.feed(obj)
+                    try:
+                        dec.feed(obj)
+                    except Exception as exc:
+                        diag.append(redact(f'Lỗi xử lý event CLI ({type(exc).__name__}): {exc}')[:360])
+                        return Result('error',diag[-1])
             elif line.strip() and ' WARN ' not in line:
                 diag.append(line[:360])
         return dec.finish(proc.returncode,'\n'.join(diag))

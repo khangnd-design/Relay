@@ -164,6 +164,12 @@ class TestDesktop(unittest.TestCase):
         self.api.poll()
         self.rejected('retry')
 
+    def test_no_legacy_muse_web_label_in_backend(self):
+        for path in Path(__file__).parent.glob('*.py'):
+            if not path.name.startswith('test_'):
+                with self.subTest(file=path.name):
+                    self.assertFalse('muse web' in path.read_text(encoding='utf-8').casefold(), path.name)
+
     def test_muse_preview_requires_explicit_context(self):
         self.assertEqual(self.call('muse_preview', text=''), '')
         self.assertEqual(self.call('muse_preview', text='Câu hỏi'), 'Câu hỏi')
