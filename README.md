@@ -1,47 +1,47 @@
-# Relay cho Windows
+# Relay for Windows
 
-**Relay** là ứng dụng Windows desktop tập trung vào **hai năng lực cốt lõi**:
-1. **AI Router tự chuyển model giữ nguyên ngữ cảnh**: tự động chuyển giữa **Gemini (`gemini-4-neon-medium`) → Codex → Claude → Muse Spark API (tùy chọn trả phí)** khi hết hạn mức mà vẫn giữ lịch sử, mục tiêu, ghi chú, trạng thái Git và không chuyển giữa chừng khi công cụ chưa hoàn tất.
-2. **Orchestrator luôn bật khi mở dự án (`Neon → Muse ↔ Codex → Neon`)**: mở thư mục dự án là Orchestrator bật sẵn; sau một lần xác nhận, **Neon** lập kế hoạch, **Muse** (qua Muse Bridge) và **Codex** tự động phối hợp thực hiện & phản biện sửa lỗi cho nhau, rồi **Neon** kiểm tra trước khi bạn duyệt.
+**Relay** is a Windows desktop application built around **two core capabilities**:
+1. **Context-Preserving AI Model Router**: Automatically switches across **Gemini (`gemini-4-neon-medium`) → Codex → Claude → Muse Spark API (optional paid tier)** when a provider hits its quota limit while preserving conversation history, goals, notes, and Git state — without ever switching mid-flight while a tool call is still running.
+2. **Always-On Project Orchestrator (`Neon → Muse ↔ Codex → Neon`)**: Opening a project folder enables the Orchestrator automatically. After a single confirmation, **Neon** creates the plan, **Muse** (via Muse Bridge) and **Codex** collaborate to implement, critique, and refine changes, and **Neon** verifies the result before presenting it for your approval.
 
-**Skill tự động theo ngữ cảnh** luôn bật trong cả Chat lẫn Orchestrator. Màn hình Muse Web copy-paste thủ công đã được loại bỏ để giữ luồng làm việc gọn và tự động.
+**Context-aware automatic skills** stay enabled in both Chat and Orchestrator modes. The manual copy-paste Muse Web view has been removed to keep the workflow streamlined and automated.
 
-## Khung làm việc
+## Workspace Layout
 
-- **Thanh bên trái**: tạo **Hội thoại mới** (`Ctrl+Shift+N`), **Tìm kiếm** (`Ctrl+K`), **Chat trực tiếp**, **Kế hoạch** (`Ctrl+J`, hiện khi mở dự án), danh sách hội thoại & dự án gần đây, **Hạn mức** và **Cài đặt**. Nhấn **Ctrl+B** để thu gọn.
-- **Bảng Điều phối** (`Ctrl+I`, góc trên bên phải): hiển thị tiến độ kế hoạch (khi mở dự án), thứ tự model, công tắc **Tự chuyển model**, trạng thái **Skill tự động (Luôn bật)**, **Lead / Worker**, dung lượng ngữ cảnh và kiểm tra kết nối **Muse Bridge**.
-- **Khung soạn thảo**: gắn thư mục dự án, chọn chế độ thực thi (**Cục bộ · Sửa tệp**, **Cục bộ · Chỉ đọc**, **Git Worktree**), gõ `/` cho lệnh nhanh (`/new`, `/compact`, `/lead`, `/readonly`, `/worktree`, `/skills`, `/orchestrator`), gõ `@` để nhắc tệp hoặc skill, chọn hồ sơ nhanh (**Turbo**, **Cân bằng**, **Thủ công**, **Chỉ đọc**).
+- **Left Sidebar**: Create a **New Conversation** (`Ctrl+Shift+N`), **Search** (`Ctrl+K`), **Direct Chat**, **Plan** (`Ctrl+J`, visible when a project is open), recent conversations & projects, **Quota**, and **Settings**. Press **Ctrl+B** to collapse.
+- **Orchestration Panel** (`Ctrl+I`, top-right): Displays plan progress (when a project is open), model fallback order, the **Auto Model Switch** toggle, **Auto Skills (Always On)** status, **Lead / Worker** mode, context window usage, and the **Muse Bridge** connection check.
+- **Composer**: Attach a project folder, select an execution mode (**Local · Edit Files**, **Local · Read-Only**, **Git Worktree**), type `/` for quick commands (`/new`, `/compact`, `/lead`, `/readonly`, `/worktree`, `/skills`, `/orchestrator`), type `@` to mention files or skills, and switch quick profiles (**Turbo**, **Balanced**, **Manual**, **Read-Only**).
 
-## Chat trực tiếp & định tuyến tự động
+## Direct Chat & Automatic Routing
 
-- Chat trực tiếp lưu riêng tại `%LOCALAPPDATA%\RelayAI\direct_chat.sqlite3`; các dự án dùng `history.sqlite3` (hỗ trợ nhiều hội thoại độc lập).
-- Luồng **Tự động** ưu tiên **Gemini (`gemini-4-neon-medium`) → Codex → Claude → Muse Spark API (tùy chọn)**. Hỗ trợ xoay nhanh 17 model Gemini (`Ctrl+Shift+G`), chế độ **Lead / Worker** (`gemini-4-neon-high` cho lượt đầu/sâu, `gemini-4-neon-medium` cho lượt thường), nén ngữ cảnh `/compact`, và **Circuit Breaker + Telemetry**.
-- **Skill tự động (luôn bật)**: tự đọc frontmatter (`description`, `triggers`, `keywords`, `tags`, `context`, `when`, `globs`) trong `~/.gemini/config/skills`, `.agent/skills`, `.agents/skills` và tự nạp tối đa 2 skill an toàn khớp ngữ cảnh (kèm bộ lọc `_RISK` chặn skill rủi ro như publish/deploy/xóa).
+- Direct Chat is stored separately at `%LOCALAPPDATA%\RelayAI\direct_chat.sqlite3`; projects use `history.sqlite3` (supporting multiple independent threads).
+- **Auto** routing prioritizes **Gemini (`gemini-4-neon-medium`) → Codex → Claude → Muse Spark API (optional)**. Supports quick cycling across 17 Gemini models (`Ctrl+Shift+G`), **Lead / Worker** mode (`gemini-4-neon-high` for initial/deep turns, `gemini-4-neon-medium` for routine turns), `/compact` context compression, and **Circuit Breaker + Telemetry**.
+- **Auto Skills (Always On)**: Reads frontmatter (`description`, `triggers`, `keywords`, `tags`, `context`, `when`, `globs`) from `~/.gemini/config/skills`, `.agent/skills`, and `.agents/skills`, automatically loading up to 2 safe context-matching skills (with a `_RISK` filter blocking high-risk skills such as publish/deploy/delete).
 
 ## Orchestrator (`Neon` → `Muse ↔ Codex` → `Neon`)
 
-1. Mở một dự án là **Orchestrator** tự động bật (có thể chuyển qua lại với **Hội thoại** của dự án bất cứ lúc nào).
-2. Chọn **Mẫu quy trình** hoặc nhập mục tiêu, chọn **Neon High / Medium**, rồi bấm **Lập kế hoạch & Tự thực hiện**.
-3. Sau **1 lần xác nhận**, Relay tự động chạy tuần tự:
-   - **Neon** lập kế hoạch & chia đầu việc.
-   - **Muse** (qua **Muse Bridge** `127.0.0.1:8787`) và **Codex** tự động đồng luyện (`Đề xuất → Thực thi → Phản biện → Tinh chỉnh`), hỗ trợ **Git Worktree cách ly**, **Stall Inspector**, **Human Gate** (`[CẦN NGƯỜI DÙNG]`), và **Dự phòng CLI** (`Codex → Claude → Gemini` chỉ khi hết hạn mức).
-   - **Neon** kiểm tra kết quả theo tiêu chí và trình bạn **Duyệt** hoặc **Làm lại**.
-4. Nếu gặp lỗi 429/503, hết hạn mức hoặc mất kết nối Bridge, Relay dừng ngay và giữ nguyên tiến độ, không retry lặp vô hạn.
+1. Opening a project activates **Orchestrator** automatically (you can switch between Orchestrator and project **Chat** at any time).
+2. Pick a **Workflow Template** or enter a goal, choose **Neon High / Medium**, and click **Plan & Auto-Execute**.
+3. After **one confirmation**, Relay runs sequentially:
+   - **Neon** plans the task and breaks down work items.
+   - **Muse** (via **Muse Bridge** at `127.0.0.1:8787`) and **Codex** iterate automatically (`Propose → Implement → Critique → Refine`), with **isolated Git Worktrees**, **Stall Inspector**, **Human Gate** (`[CẦN NGƯỜI DÙNG]`), and **CLI Fallback** (`Codex → Claude → Gemini` only when quota is exhausted).
+   - **Neon** verifies the output against acceptance criteria and presents it for you to **Approve** or **Redo**.
+4. On `429`/`503` errors, quota exhaustion, or Bridge disconnection, Relay halts immediately and preserves progress instead of retrying indefinitely.
 
-## Kết nối dịch vụ
+## Service Connections
 
-- **Gemini & Claude**: dùng Antigravity CLI chính thức (`agy`, kiểm tra bằng `agy models`).
-- **Codex**: dùng phiên ChatGPT của Codex CLI (`codex login status`).
-- **Muse Bridge (cho Orchestrator)**: dùng cầu nối cục bộ [Muse-Chat-MCP](https://github.com/duclm1x1/Muse-Chat-MCP) lắng nghe tại `127.0.0.1:8787`. Kiểm tra kết nối bằng nút **Muse Bridge** trong bảng Điều phối hoặc:
+- **Gemini & Claude**: Uses the official Antigravity CLI (`agy`; verify with `agy models`).
+- **Codex**: Uses the Codex CLI ChatGPT session (`codex login status`).
+- **Muse Bridge (for Orchestrator)**: Uses the local [Muse-Chat-MCP](https://github.com/duclm1x1/Muse-Chat-MCP) bridge listening on `127.0.0.1:8787`. Verify connectivity from the **Muse Bridge** button in the Orchestration Panel or via:
   ```powershell
   .\scripts\Verify-MuseLive.ps1
   .\scripts\Verify-MuseLive.ps1 -SendTest
   ```
-- **Muse Spark API (tùy chọn trả phí, mặc định tắt)**: đặt biến môi trường `META_MODEL_API_KEY`, mở lại Relay và cấu hình ngân sách tại **Cài đặt → Muse Spark API**.
+- **Muse Spark API (optional paid tier, disabled by default)**: Set the `META_MODEL_API_KEY` environment variable, restart Relay, and configure budget limits under **Settings → Muse Spark API**.
 
-## Kiểm thử và đóng gói
+## Testing & Packaging
 
-Yêu cầu Windows 10/11 với Microsoft Edge WebView2 Runtime và Python 3.11 khi dựng từ mã nguồn:
+Requires Windows 10/11 with Microsoft Edge WebView2 Runtime and Python 3.11 when building from source:
 
 ```powershell
 python -m venv .venv
@@ -53,4 +53,4 @@ python -m venv .venv
 .\dist\Verify-Relay.ps1
 ```
 
-`build.ps1` tự đóng gói `dist\Relay.exe`, `dist\Relay-source.zip` (45 tệp nguồn allowlist) và cập nhật SHA-256 vào `dist\Verify-Relay.ps1`. Mã thoát `0` của `Verify-Relay.ps1` xác nhận khớp SHA-256 và self-test WebView2 đạt.
+`build.ps1` packages `dist\Relay.exe`, `dist\Relay-source.zip` (45 allowlisted source files), and updates SHA-256 checksums in `dist\Verify-Relay.ps1`. Exit code `0` from `Verify-Relay.ps1` confirms matching SHA-256 hashes and a passing WebView2 self-test.
