@@ -1,0 +1,31 @@
+name: Rust Windows
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check JavaScript
+        shell: pwsh
+        run: Get-ChildItem frontend/*.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { throw 'Invalid JavaScript' } }
+      - name: Build and verify release
+        shell: pwsh
+        run: ./build.ps1 -BundleInstaller
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Relay-Windows
+          path: dist/

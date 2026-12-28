@@ -23,6 +23,8 @@ credentials.json
 service-account*.json
 *firebase-adminsdk*.json
 node_modules/
+src-tauri/target/
+src-tauri/gen/
 venv/
 .next/
 .DS_Store

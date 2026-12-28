@@ -1,56 +1,78 @@
 # Relay for Windows
 
-**Relay** is a Windows desktop application built around **two core capabilities**:
-1. **Context-Preserving AI Model Router**: Automatically switches across **Gemini (`gemini-4-neon-medium`) → Codex → Claude → Muse Spark API (optional paid tier)** when a provider hits its quota limit while preserving conversation history, goals, notes, and Git state — without ever switching mid-flight while a tool call is still running.
-2. **Always-On Project Orchestrator (`Neon → Muse ↔ Codex → Neon`)**: Opening a project folder enables the Orchestrator automatically. After a single confirmation, **Neon** creates the plan, **Muse** (via Muse Bridge) and **Codex** collaborate to implement, critique, and refine changes, and **Neon** verifies the result before presenting it for your approval.
+Relay is a Windows AI chat router and project orchestrator. The desktop runtime now uses Rust and Tauri 2 with the existing HTML, CSS and JavaScript interface. The packaged application runs without Python or Node.js.
 
-**Context-aware automatic skills** stay enabled in both Chat and Orchestrator modes. The manual copy-paste Muse Web view has been removed to keep the workflow streamlined and automated.
+## Run the application
 
-## Workspace Layout
+Open dist/Relay.exe for the portable application, or use dist/Relay-setup.exe for the Windows installer. Microsoft Edge WebView2 Runtime is required. The installer can download it when it is missing.
 
-- **Left Sidebar**: Create a **New Conversation** (`Ctrl+Shift+N`), **Search** (`Ctrl+K`), **Direct Chat**, **Plan** (`Ctrl+J`, visible when a project is open), recent conversations & projects, **Quota**, and **Settings**. Press **Ctrl+B** to collapse.
-- **Orchestration Panel** (`Ctrl+I`, top-right): Displays plan progress (when a project is open), model fallback order, the **Auto Model Switch** toggle, **Auto Skills (Always On)** status, **Lead / Worker** mode, context window usage, and the **Muse Bridge** connection check.
-- **Composer**: Attach a project folder, select an execution mode (**Local · Edit Files**, **Local · Read-Only**, **Git Worktree**), type `/` for quick commands (`/new`, `/compact`, `/lead`, `/readonly`, `/worktree`, `/skills`, `/orchestrator`), type `@` to mention files or skills, and switch quick profiles (**Turbo**, **Balanced**, **Manual**, **Read-Only**).
+Relay uses your existing CLI sign-ins. Check the service you intend to use before starting work.
 
-## Direct Chat & Automatic Routing
+Open **Kiểm tra kết nối** in the sidebar to check Codex, Antigravity and Muse Bridge together, even before opening a project. Relay reads account and local Bridge status without sending a chat prompt. Follow the instruction beside any service and select **Kiểm tra lại** to refresh the result.
 
-- Direct Chat is stored separately at `%LOCALAPPDATA%\RelayAI\direct_chat.sqlite3`; projects use `history.sqlite3` (supporting multiple independent threads).
-- **Auto** routing prioritizes **Gemini (`gemini-4-neon-medium`) → Codex → Claude → Muse Spark API (optional)**. Supports quick cycling across 17 Gemini models (`Ctrl+Shift+G`), **Lead / Worker** mode (`gemini-4-neon-high` for initial/deep turns, `gemini-4-neon-medium` for routine turns), `/compact` context compression, and **Circuit Breaker + Telemetry**.
-- **Auto Skills (Always On)**: Reads frontmatter (`description`, `triggers`, `keywords`, `tags`, `context`, `when`, `globs`) from `~/.gemini/config/skills`, `.agent/skills`, and `.agents/skills`, automatically loading up to 2 safe context-matching skills (with a `_RISK` filter blocking high-risk skills such as publish/deploy/delete).
+~~~powershell
+codex login status
+agy models
+./scripts/Verify-MuseLive.ps1
+~~~
 
-## Orchestrator (`Neon` → `Muse ↔ Codex` → `Neon`)
+If Codex reports that its access token cannot be refreshed, sign in again with codex login. Muse orchestration also requires the local Muse Bridge on 127.0.0.1 port 8787 with its browser signed in. Relay reports unavailable connections and retains completed work.
 
-1. Opening a project activates **Orchestrator** automatically (you can switch between Orchestrator and project **Chat** at any time).
-2. Pick a **Workflow Template** or enter a goal, choose **Neon High / Medium**, and click **Plan & Auto-Execute**.
-3. After **one confirmation**, Relay runs sequentially:
-   - **Neon** plans the task and breaks down work items.
-   - **Muse** (via **Muse Bridge** at `127.0.0.1:8787`) and **Codex** iterate automatically (`Propose → Implement → Critique → Refine`), with **isolated Git Worktrees**, **Stall Inspector**, **Human Gate** (`[CẦN NGƯỜI DÙNG]`), and **CLI Fallback** (`Codex → Claude → Gemini` only when quota is exhausted).
-   - **Neon** verifies the output against acceptance criteria and presents it for you to **Approve** or **Redo**.
-4. On `429`/`503` errors, quota exhaustion, or Bridge disconnection, Relay halts immediately and preserves progress instead of retrying indefinitely.
+The optional Muse Spark paid API remains disabled by default. Enabling it requires META_MODEL_API_KEY, a local monthly budget and confirmation in the interface.
 
-## Service Connections
+## Main workflows
 
-- **Gemini & Claude**: Uses the official Antigravity CLI (`agy`; verify with `agy models`).
-- **Codex**: Uses the Codex CLI ChatGPT session (`codex login status`).
-- **Muse Bridge (for Orchestrator)**: Uses the local [Muse-Chat-MCP](https://github.com/duclm1x1/Muse-Chat-MCP) bridge listening on `127.0.0.1:8787`. Verify connectivity from the **Muse Bridge** button in the Orchestration Panel or via:
-  ```powershell
-  .\scripts\Verify-MuseLive.ps1
-  .\scripts\Verify-MuseLive.ps1 -SendTest
-  ```
-- **Muse Spark API (optional paid tier, disabled by default)**: Set the `META_MODEL_API_KEY` environment variable, restart Relay, and configure budget limits under **Settings → Muse Spark API**.
+- Direct Chat keeps its own conversation history and requests text-only responses from the selected CLI.
+- Project Chat includes notes, saved handoff context, relevant local skills and Git state. Select local editing, read-only analysis or an isolated Git Worktree in the composer.
+- Automatic routing starts with the selected provider. It transfers context when an explicit provider quota failure is confirmed. Authentication failures, account restrictions and unfinished tool calls stop execution.
+- Opening a project shows its Orchestrator. Neon creates a plan, Muse and Codex exchange implementation and review rounds, then Neon checks the result. You approve each completed task.
+- Worktree mode keeps edits on a separate branch. Relay checks for conflicts before applying a patch to the main project. Existing staged changes are preserved.
+- A human-decision marker pauses the task until you provide guidance. Completed rounds, task results, recipes and handoff notes are stored locally.
+- Automatic skill matching retains the existing Vietnamese and English vocabulary, frontmatter triggers and file-glob matching. Matching skills are loaded with a bounded catalog for further context.
 
-## Testing & Packaging
+## Existing data
 
-Requires Windows 10/11 with Microsoft Edge WebView2 Runtime and Python 3.11 when building from source:
+The Rust runtime continues using %LOCALAPPDATA%/RelayAI and the existing SQLite schemas. Before opening an existing database for the first time, it creates a consistent backup with the suffix .before-rust.sqlite3. History, conversations, notes, plans, recipes and paid-API budget records stay in their original stores.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -B -X utf8 -m unittest discover -v -f
-.\.venv\Scripts\python.exe -B -X utf8 smoke_ui.py
-.\.venv\Scripts\python.exe -B -X utf8 relay.py --self-test
-.\build.ps1 -Python .\.venv\Scripts\python.exe
-.\dist\Verify-Relay.ps1
-```
+The Python implementation remains in the repository as a migration reference. build-python.ps1 retains its previous build path.
 
-`build.ps1` packages `dist\Relay.exe`, `dist\Relay-source.zip` (45 allowlisted source files), and updates SHA-256 checksums in `dist\Verify-Relay.ps1`. Exit code `0` from `Verify-Relay.ps1` confirms matching SHA-256 hashes and a passing WebView2 self-test.
+## Build and verify
+
+Use Windows 10 or 11, the stable Rust MSVC toolchain, Visual Studio C++ Build Tools and WebView2. This migration was built with Rust 1.100. Node.js 24 and npm are used for the optional installer tooling.
+
+~~~powershell
+cargo test --manifest-path src-tauri/Cargo.toml --locked
+cargo run --manifest-path src-tauri/Cargo.toml
+./build.ps1
+./dist/Verify-Relay.ps1
+~~~
+
+To produce the NSIS installer as well, run the following command.
+
+~~~powershell
+./build.ps1 -BundleInstaller
+~~~
+
+The build creates the portable executable, an allowlisted source ZIP and a checksum verifier under dist. The verifier launches a hidden WebView2 session using isolated temporary data and fixture providers. It exercises actual UI initialization, theme switching, chat approval, history, project selection, automatic orchestration, human task approval and settings.
+
+Live provider verification is separate and uses the signed-in account. It is excluded from the offline suite.
+
+~~~powershell
+cargo test --manifest-path src-tauri/Cargo.toml live_codex_text_round_trip -- --ignored --nocapture
+~~~
+
+## Source layout
+
+- src-tauri/src/main.rs owns the desktop window and narrow IPC commands.
+- app.rs owns state, routing, worker execution and workflow dispatch.
+- providers.rs decodes CLI streams and manages provider processes.
+- storage.rs, workflow.rs and git.rs preserve local state and worktree behavior.
+- skills.rs and skill_scoring.rs load and match local skills.
+- muse.rs and spark.rs implement the Bridge and optional budgeted API adapter.
+- frontend/transport.js connects the existing frontend contract to Rust.
+
+## Validation and release limits
+
+The offline regression suite includes 113 provider event sequences and 161 skill-scoring cases exported from the Python tests, plus native storage, workflow, Git and process-lifecycle tests. The real WebView2 smoke test uses fixture providers and never spends provider quota.
+
+Performance measurements and their methodology are in [the migration report](docs/rust-migration-report.md). The Windows artifacts are unsigned. Signing, automatic updates and live Muse account setup remain outside this beta build.

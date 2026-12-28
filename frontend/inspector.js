@@ -25,6 +25,53 @@ $('routeEdit').onclick=()=>modelsMenu($('routeEdit'));
 $('switchFallback').onclick=()=>configure({fallback:!state.settings.fallback});
 $('switchLead').onclick=toggleLeadWorker;
 $('inspectCompact').onclick=compactChat;
+$('providerCheck').hidden=!window.__TAURI__;
+$('providerCheck').onclick=openProviderDiagnostics;
+function openProviderDiagnostics(){
+  if(!state||!window.__TAURI__)return;
+  drawer(false);
+  dialog('Kiểm tra kết nối',520);
+  const services=[['codex','Codex','codex'],['antigravity','Antigravity','gemini'],['muse','Muse Bridge','muse']];
+  const labels={ready:'Sẵn sàng',missing:'Chưa tìm thấy CLI',login_required:'Cần đăng nhập',unreachable:'Chưa kết nối',unknown:'Chưa xác minh'};
+  const list=create('ul','provider-results');list.id='providerResults';
+  const notice=create('p','helper');notice.setAttribute('role','status');
+  const retry=btn('Kiểm tra lại',check,'secondary','refresh');retry.id='providerRetry';
+  const present=()=>modal.open&&list.isConnected;
+  function render(reports,pending=false){
+    list.replaceChildren(...services.map(([id,name,iconName])=>{
+      const result=reports.find(item=>item.id===id);
+      const item=create('li','provider-result');item.dataset.provider=id;
+      item.dataset.state=pending?'checking':Object.hasOwn(labels,result?.state)?result.state:'unknown';
+      const header=create('div','provider-result-head');
+      const heading=create('strong','',name);heading.prepend(svg(iconName,18));
+      const badge=create('span','provider-result-badge',labels[item.dataset.state]||'Đang kiểm tra');
+      header.append(heading,badge);item.append(header);
+      if(result?.detail)item.append(create('p','',result.detail));
+      return item;
+    }));
+  }
+  async function check(){
+    if(retry.disabled||!present())return;
+    retry.disabled=true;list.setAttribute('aria-busy','true');
+    notice.textContent='Đang kiểm tra 3 dịch vụ…';render([],true);
+    try{
+      const report=await call('provider_diagnostics');
+      if(!present())return;
+      render(report.providers);
+      const ready=report.providers.filter(item=>item.state==='ready').length;
+      notice.textContent=ready+' trong 3 dịch vụ sẵn sàng.';
+    }catch{
+      if(!present())return;
+      render([]);
+      notice.textContent='Chưa lấy được kết quả. Hãy đợi vài giây rồi bấm Kiểm tra lại.';
+    }finally{
+      list.setAttribute('aria-busy','false');retry.disabled=false;
+    }
+  }
+  content.append(create('p','','Relay kiểm tra đăng nhập và trạng thái dịch vụ. Thao tác này không gửi nội dung chat hay dùng lượt model.'),list,notice);
+  actions.append(btn('Đóng',closeDialog,'secondary'),retry);
+  void check();
+}
 $('bridgeCheck').onclick=async()=>{
   if(isBusy()||!state.path)return;
   writing=true;controls();$('bridgeLabel').textContent='Đang kiểm tra…';

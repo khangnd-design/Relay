@@ -340,7 +340,7 @@ async function runNeon(mode,payload){
     flowRunning=mode;flowIssue='';stageReady=false;state.busy=true;stopping=false;renderFlow();
   }catch(e){autoChain=null;warn(e);}finally{sending=false;controls();}
 }
-function useTaskWorktree(index){return !!board.tasks[index].handoff?.worktree||(hasGit&&pairWorktree);}
+function useTaskWorktree(index){return !!board.tasks[index].handoff?.worktree||(hasGit&&(pairWorktree||state.execMode==='worktree'));}
 async function runCodexStep(index){
   if(isBusy()||!state.path)return;
   const skills=selectedSkills.get(taskKey(index))||[];

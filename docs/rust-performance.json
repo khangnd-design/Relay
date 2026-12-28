@@ -1,0 +1,73 @@
+{
+  "method": "three interleaved launches per executable, quota refresh disabled, idle 10 seconds, full process tree",
+  "python": [
+    {
+      "label": "Python sample 1",
+      "executableBytes": 14620081,
+      "webviewStartedMs": 1294.0,
+      "idleSeconds": 10,
+      "processCount": 8,
+      "workingSetMiB": 451.04,
+      "privateMemoryMiB": 290.2,
+      "measuredAt": "2026-12-29T02:02:16.9381289+07:00",
+      "startupDefinition": "At least two WebView2 child processes observed. This is not a first-render measurement."
+    },
+    {
+      "label": "Python sample 2",
+      "executableBytes": 14620081,
+      "webviewStartedMs": 1017.0,
+      "idleSeconds": 10,
+      "processCount": 8,
+      "workingSetMiB": 445.62,
+      "privateMemoryMiB": 287.34,
+      "measuredAt": "2026-12-29T02:02:41.3251960+07:00",
+      "startupDefinition": "At least two WebView2 child processes observed. This is not a first-render measurement."
+    },
+    {
+      "label": "Python sample 3",
+      "executableBytes": 14620081,
+      "webviewStartedMs": 1126.0,
+      "idleSeconds": 10,
+      "processCount": 8,
+      "workingSetMiB": 448.35,
+      "privateMemoryMiB": 289.65,
+      "measuredAt": "2026-12-29T02:03:05.5514164+07:00",
+      "startupDefinition": "At least two WebView2 child processes observed. This is not a first-render measurement."
+    }
+  ],
+  "rust": [
+    {
+      "label": "Rust sample 1",
+      "executableBytes": 11454464,
+      "webviewStartedMs": 431.0,
+      "idleSeconds": 10,
+      "processCount": 7,
+      "workingSetMiB": 368.32,
+      "privateMemoryMiB": 212.12,
+      "measuredAt": "2026-12-29T02:02:28.8414776+07:00",
+      "startupDefinition": "At least two WebView2 child processes observed. This is not a first-render measurement."
+    },
+    {
+      "label": "Rust sample 2",
+      "executableBytes": 11454464,
+      "webviewStartedMs": 166.0,
+      "idleSeconds": 10,
+      "processCount": 7,
+      "workingSetMiB": 380.39,
+      "privateMemoryMiB": 214.75,
+      "measuredAt": "2026-12-29T02:02:52.9724504+07:00",
+      "startupDefinition": "At least two WebView2 child processes observed. This is not a first-render measurement."
+    },
+    {
+      "label": "Rust sample 3",
+      "executableBytes": 11454464,
+      "webviewStartedMs": 166.0,
+      "idleSeconds": 10,
+      "processCount": 7,
+      "workingSetMiB": 369.5,
+      "privateMemoryMiB": 212.87,
+      "measuredAt": "2026-12-29T02:03:17.1961870+07:00",
+      "startupDefinition": "At least two WebView2 child processes observed. This is not a first-render measurement."
+    }
+  ]
+}

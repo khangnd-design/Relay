@@ -35,7 +35,17 @@
 #rail .conv-item[aria-current=true] {background:var(--hover)}
 #rail .project-item {font-size:12.8px}
 #rail .rail-foot {display:grid;grid-template-columns:1fr 32px;gap:1px;padding-top:8px}
-#rail #quota {grid-column:1 / -1}
+#rail :is(#quota,#providerCheck) {grid-column:1 / -1}
+#providerResults {list-style:none;display:grid;gap:8px;margin:14px 0 0;padding:0}
+.provider-result {border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.provider-result-head,.provider-result-head strong {display:flex;align-items:center;gap:8px}
+.provider-result-head {justify-content:space-between;flex-wrap:wrap;row-gap:4px}
+.provider-result-head strong {font-size:13.5px;color:var(--ink)}
+.provider-result-head i {color:var(--accent)}
+.provider-result p {margin-top:5px;font-size:12px}
+.provider-result-badge {font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--raised);color:var(--text)}
+.provider-result[data-state=ready] .provider-result-badge {color:var(--success)}
+.provider-result:is([data-state=missing],[data-state=login_required],[data-state=unreachable]) .provider-result-badge {color:var(--danger)}
 #rail .rail-foot .navbtn {min-height:32px}
 #quota.active:after {content:'';background:var(--danger);width:6px;height:6px;margin-left:auto;border-radius:50%}
 #toolbar,.inspect-head {border-bottom:1px solid var(--line);gap:4px;padding-inline:14px}

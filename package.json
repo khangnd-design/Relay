@@ -1,0 +1,12 @@
+{
+  "name": "relay-desktop",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "cargo run --manifest-path src-tauri/Cargo.toml",
+    "bundle": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}
