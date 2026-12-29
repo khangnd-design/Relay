@@ -1,0 +1,2548 @@
+[
+  {
+    "item": {
+      "id": "other-tool",
+      "name": "other-tool",
+      "description": "Helper for GraphQL schemas.",
+      "size": 86,
+      "suggested": false
+    },
+    "query": "Tối ưu PostgreSQL query plans",
+    "meta": {
+      "name": "other-tool",
+      "description": "Helper for GraphQL schemas."
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "pg-tuner",
+      "name": "pg-tuner",
+      "description": "Use when auditing PostgreSQL query plans and slow SQL indexes.",
+      "size": 241,
+      "suggested": false
+    },
+    "query": "Tối ưu PostgreSQL query plans",
+    "meta": {
+      "name": "pg-tuner",
+      "description": "Use when auditing PostgreSQL query plans and slow SQL indexes."
+    },
+    "activeFiles": [],
+    "expected": 25
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 16,
+      "suggested": false
+    },
+    "query": "Tối ưu PostgreSQL query plans",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "other-tool",
+      "name": "other-tool",
+      "description": "Helper for GraphQL schemas.",
+      "size": 86,
+      "suggested": false
+    },
+    "query": "Tối ưu PostgreSQL query plans",
+    "meta": {
+      "name": "other-tool",
+      "description": "Helper for GraphQL schemas."
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "pg-tuner",
+      "name": "pg-tuner",
+      "description": "Use when auditing PostgreSQL query plans and slow SQL indexes.",
+      "size": 241,
+      "suggested": false
+    },
+    "query": "Tối ưu PostgreSQL query plans",
+    "meta": {
+      "name": "pg-tuner",
+      "description": "Use when auditing PostgreSQL query plans and slow SQL indexes."
+    },
+    "activeFiles": [],
+    "expected": 25
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 16,
+      "suggested": false
+    },
+    "query": "Tối ưu PostgreSQL query plans",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-ship",
+      "name": "auto-ship",
+      "description": "Publish package to registry.",
+      "size": 110,
+      "suggested": false
+    },
+    "query": "Giúp mình kiểm tra slow SQL indexes và PostgreSQL query plans",
+    "meta": {
+      "name": "auto-ship",
+      "description": "Publish package to registry.",
+      "triggers": "ship package"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "k8s-audit",
+      "name": "k8s-audit",
+      "description": "Inspect cluster manifests safely.",
+      "size": 233,
+      "suggested": false
+    },
+    "query": "Giúp mình kiểm tra slow SQL indexes và PostgreSQL query plans",
+    "meta": {
+      "name": "k8s-audit",
+      "description": "Inspect cluster manifests safely.",
+      "triggers": "helm chart,pod crashloop,kubernetes,liveness",
+      "globs": "*.yaml,Dockerfile"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "pg-tuner",
+      "name": "pg-tuner",
+      "description": "Use when auditing PostgreSQL query plans, slow SQL indexes, or vacuum bloat.",
+      "size": 167,
+      "suggested": false
+    },
+    "query": "Giúp mình kiểm tra slow SQL indexes và PostgreSQL query plans",
+    "meta": {
+      "name": "pg-tuner",
+      "description": "Use when auditing PostgreSQL query plans, slow SQL indexes, or vacuum bloat."
+    },
+    "activeFiles": [],
+    "expected": 36
+  },
+  {
+    "item": {
+      "id": "auto-ship",
+      "name": "auto-ship",
+      "description": "Publish package to registry.",
+      "size": 110,
+      "suggested": false
+    },
+    "query": "Chỉ hỏi thăm cluster hôm nay",
+    "meta": {
+      "name": "auto-ship",
+      "description": "Publish package to registry.",
+      "triggers": "ship package"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "k8s-audit",
+      "name": "k8s-audit",
+      "description": "Inspect cluster manifests safely.",
+      "size": 233,
+      "suggested": false
+    },
+    "query": "Chỉ hỏi thăm cluster hôm nay",
+    "meta": {
+      "name": "k8s-audit",
+      "description": "Inspect cluster manifests safely.",
+      "triggers": "helm chart,pod crashloop,kubernetes,liveness",
+      "globs": "*.yaml,Dockerfile"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "pg-tuner",
+      "name": "pg-tuner",
+      "description": "Use when auditing PostgreSQL query plans, slow SQL indexes, or vacuum bloat.",
+      "size": 167,
+      "suggested": false
+    },
+    "query": "Chỉ hỏi thăm cluster hôm nay",
+    "meta": {
+      "name": "pg-tuner",
+      "description": "Use when auditing PostgreSQL query plans, slow SQL indexes, or vacuum bloat."
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-ship",
+      "name": "auto-ship",
+      "description": "Publish package to registry.",
+      "size": 110,
+      "suggested": false
+    },
+    "query": "Fix pod crashloop trong cụm thử nghiệm",
+    "meta": {
+      "name": "auto-ship",
+      "description": "Publish package to registry.",
+      "triggers": "ship package"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "k8s-audit",
+      "name": "k8s-audit",
+      "description": "Inspect cluster manifests safely.",
+      "size": 233,
+      "suggested": false
+    },
+    "query": "Fix pod crashloop trong cụm thử nghiệm",
+    "meta": {
+      "name": "k8s-audit",
+      "description": "Inspect cluster manifests safely.",
+      "triggers": "helm chart,pod crashloop,kubernetes,liveness",
+      "globs": "*.yaml,Dockerfile"
+    },
+    "activeFiles": [],
+    "expected": 10
+  },
+  {
+    "item": {
+      "id": "pg-tuner",
+      "name": "pg-tuner",
+      "description": "Use when auditing PostgreSQL query plans, slow SQL indexes, or vacuum bloat.",
+      "size": 167,
+      "suggested": false
+    },
+    "query": "Fix pod crashloop trong cụm thử nghiệm",
+    "meta": {
+      "name": "pg-tuner",
+      "description": "Use when auditing PostgreSQL query plans, slow SQL indexes, or vacuum bloat."
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-ship",
+      "name": "auto-ship",
+      "description": "Publish package to registry.",
+      "size": 110,
+      "suggested": false
+    },
+    "query": "Kiểm tra cấu hình",
+    "meta": {
+      "name": "auto-ship",
+      "description": "Publish package to registry.",
+      "triggers": "ship package"
+    },
+    "activeFiles": [
+      "M Dockerfile"
+    ],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "k8s-audit",
+      "name": "k8s-audit",
+      "description": "Inspect cluster manifests safely.",
+      "size": 233,
+      "suggested": false
+    },
+    "query": "Kiểm tra cấu hình",
+    "meta": {
+      "name": "k8s-audit",
+      "description": "Inspect cluster manifests safely.",
+      "triggers": "helm chart,pod crashloop,kubernetes,liveness",
+      "globs": "*.yaml,Dockerfile"
+    },
+    "activeFiles": [
+      "M Dockerfile"
+    ],
+    "expected": 9
+  },
+  {
+    "item": {
+      "id": "pg-tuner",
+      "name": "pg-tuner",
+      "description": "Use when auditing PostgreSQL query plans, slow SQL indexes, or vacuum bloat.",
+      "size": 167,
+      "suggested": false
+    },
+    "query": "Kiểm tra cấu hình",
+    "meta": {
+      "name": "pg-tuner",
+      "description": "Use when auditing PostgreSQL query plans, slow SQL indexes, or vacuum bloat."
+    },
+    "activeFiles": [
+      "M Dockerfile"
+    ],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-ship",
+      "name": "auto-ship",
+      "description": "Publish package to registry.",
+      "size": 110,
+      "suggested": false
+    },
+    "query": "ship package",
+    "meta": {
+      "name": "auto-ship",
+      "description": "Publish package to registry.",
+      "triggers": "ship package"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "k8s-audit",
+      "name": "k8s-audit",
+      "description": "Inspect cluster manifests safely.",
+      "size": 233,
+      "suggested": false
+    },
+    "query": "ship package",
+    "meta": {
+      "name": "k8s-audit",
+      "description": "Inspect cluster manifests safely.",
+      "triggers": "helm chart,pod crashloop,kubernetes,liveness",
+      "globs": "*.yaml,Dockerfile"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "pg-tuner",
+      "name": "pg-tuner",
+      "description": "Use when auditing PostgreSQL query plans, slow SQL indexes, or vacuum bloat.",
+      "size": 167,
+      "suggested": false
+    },
+    "query": "ship package",
+    "meta": {
+      "name": "pg-tuner",
+      "description": "Use when auditing PostgreSQL query plans, slow SQL indexes, or vacuum bloat."
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-git-publisher",
+      "name": "auto-git-publisher",
+      "description": "Local guidance",
+      "size": 89,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "auto-git-publisher",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "checkpoint-promotion",
+      "name": "checkpoint-promotion",
+      "description": "Local guidance",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "checkpoint-promotion",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Local guidance",
+      "size": 82,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "code-review",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "frontend-ui-craft",
+      "name": "frontend-ui-craft",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": true
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "frontend-ui-craft",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 5
+  },
+  {
+    "item": {
+      "id": "python-performance-optimization",
+      "name": "python-performance-optimization",
+      "description": "Local guidance",
+      "size": 102,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "python-performance-optimization",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "server-deployment",
+      "name": "server-deployment",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "server-deployment",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "svelte-editor",
+      "name": "svelte-editor",
+      "description": "Local guidance",
+      "size": 84,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "svelte-editor",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "ui-release",
+      "name": "ui-release",
+      "description": "UI publish automatically",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "ui-release",
+      "description": "UI publish automatically"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 9,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-git-publisher",
+      "name": "auto-git-publisher",
+      "description": "Local guidance",
+      "size": 89,
+      "suggested": false
+    },
+    "query": "Thiet ke giao dien",
+    "meta": {
+      "name": "auto-git-publisher",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "checkpoint-promotion",
+      "name": "checkpoint-promotion",
+      "description": "Local guidance",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "Thiet ke giao dien",
+    "meta": {
+      "name": "checkpoint-promotion",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Local guidance",
+      "size": 82,
+      "suggested": false
+    },
+    "query": "Thiet ke giao dien",
+    "meta": {
+      "name": "code-review",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "frontend-ui-craft",
+      "name": "frontend-ui-craft",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": true
+    },
+    "query": "Thiet ke giao dien",
+    "meta": {
+      "name": "frontend-ui-craft",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 5
+  },
+  {
+    "item": {
+      "id": "python-performance-optimization",
+      "name": "python-performance-optimization",
+      "description": "Local guidance",
+      "size": 102,
+      "suggested": false
+    },
+    "query": "Thiet ke giao dien",
+    "meta": {
+      "name": "python-performance-optimization",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "server-deployment",
+      "name": "server-deployment",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "Thiet ke giao dien",
+    "meta": {
+      "name": "server-deployment",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "svelte-editor",
+      "name": "svelte-editor",
+      "description": "Local guidance",
+      "size": 84,
+      "suggested": false
+    },
+    "query": "Thiet ke giao dien",
+    "meta": {
+      "name": "svelte-editor",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "ui-release",
+      "name": "ui-release",
+      "description": "UI publish automatically",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "Thiet ke giao dien",
+    "meta": {
+      "name": "ui-release",
+      "description": "UI publish automatically"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 9,
+      "suggested": false
+    },
+    "query": "Thiet ke giao dien",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-git-publisher",
+      "name": "auto-git-publisher",
+      "description": "Local guidance",
+      "size": 89,
+      "suggested": false
+    },
+    "query": "UI for a mobile app",
+    "meta": {
+      "name": "auto-git-publisher",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "checkpoint-promotion",
+      "name": "checkpoint-promotion",
+      "description": "Local guidance",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "UI for a mobile app",
+    "meta": {
+      "name": "checkpoint-promotion",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Local guidance",
+      "size": 82,
+      "suggested": false
+    },
+    "query": "UI for a mobile app",
+    "meta": {
+      "name": "code-review",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "frontend-ui-craft",
+      "name": "frontend-ui-craft",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": true
+    },
+    "query": "UI for a mobile app",
+    "meta": {
+      "name": "frontend-ui-craft",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 5
+  },
+  {
+    "item": {
+      "id": "python-performance-optimization",
+      "name": "python-performance-optimization",
+      "description": "Local guidance",
+      "size": 102,
+      "suggested": false
+    },
+    "query": "UI for a mobile app",
+    "meta": {
+      "name": "python-performance-optimization",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "server-deployment",
+      "name": "server-deployment",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "UI for a mobile app",
+    "meta": {
+      "name": "server-deployment",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "svelte-editor",
+      "name": "svelte-editor",
+      "description": "Local guidance",
+      "size": 84,
+      "suggested": false
+    },
+    "query": "UI for a mobile app",
+    "meta": {
+      "name": "svelte-editor",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "ui-release",
+      "name": "ui-release",
+      "description": "UI publish automatically",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "UI for a mobile app",
+    "meta": {
+      "name": "ui-release",
+      "description": "UI publish automatically"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 9,
+      "suggested": false
+    },
+    "query": "UI for a mobile app",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-git-publisher",
+      "name": "auto-git-publisher",
+      "description": "Local guidance",
+      "size": 89,
+      "suggested": false
+    },
+    "query": "CSS layout",
+    "meta": {
+      "name": "auto-git-publisher",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "checkpoint-promotion",
+      "name": "checkpoint-promotion",
+      "description": "Local guidance",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "CSS layout",
+    "meta": {
+      "name": "checkpoint-promotion",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Local guidance",
+      "size": 82,
+      "suggested": false
+    },
+    "query": "CSS layout",
+    "meta": {
+      "name": "code-review",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "frontend-ui-craft",
+      "name": "frontend-ui-craft",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": true
+    },
+    "query": "CSS layout",
+    "meta": {
+      "name": "frontend-ui-craft",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 5
+  },
+  {
+    "item": {
+      "id": "python-performance-optimization",
+      "name": "python-performance-optimization",
+      "description": "Local guidance",
+      "size": 102,
+      "suggested": false
+    },
+    "query": "CSS layout",
+    "meta": {
+      "name": "python-performance-optimization",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "server-deployment",
+      "name": "server-deployment",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "CSS layout",
+    "meta": {
+      "name": "server-deployment",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "svelte-editor",
+      "name": "svelte-editor",
+      "description": "Local guidance",
+      "size": 84,
+      "suggested": false
+    },
+    "query": "CSS layout",
+    "meta": {
+      "name": "svelte-editor",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "ui-release",
+      "name": "ui-release",
+      "description": "UI publish automatically",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "CSS layout",
+    "meta": {
+      "name": "ui-release",
+      "description": "UI publish automatically"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 9,
+      "suggested": false
+    },
+    "query": "CSS layout",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-git-publisher",
+      "name": "auto-git-publisher",
+      "description": "Local guidance",
+      "size": 89,
+      "suggested": false
+    },
+    "query": "tối ưu Python",
+    "meta": {
+      "name": "auto-git-publisher",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "checkpoint-promotion",
+      "name": "checkpoint-promotion",
+      "description": "Local guidance",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "tối ưu Python",
+    "meta": {
+      "name": "checkpoint-promotion",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Local guidance",
+      "size": 82,
+      "suggested": false
+    },
+    "query": "tối ưu Python",
+    "meta": {
+      "name": "code-review",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "frontend-ui-craft",
+      "name": "frontend-ui-craft",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "tối ưu Python",
+    "meta": {
+      "name": "frontend-ui-craft",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "python-performance-optimization",
+      "name": "python-performance-optimization",
+      "description": "Local guidance",
+      "size": 102,
+      "suggested": true
+    },
+    "query": "tối ưu Python",
+    "meta": {
+      "name": "python-performance-optimization",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 12
+  },
+  {
+    "item": {
+      "id": "server-deployment",
+      "name": "server-deployment",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "tối ưu Python",
+    "meta": {
+      "name": "server-deployment",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "svelte-editor",
+      "name": "svelte-editor",
+      "description": "Local guidance",
+      "size": 84,
+      "suggested": false
+    },
+    "query": "tối ưu Python",
+    "meta": {
+      "name": "svelte-editor",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "ui-release",
+      "name": "ui-release",
+      "description": "UI publish automatically",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "tối ưu Python",
+    "meta": {
+      "name": "ui-release",
+      "description": "UI publish automatically"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 9,
+      "suggested": false
+    },
+    "query": "tối ưu Python",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-git-publisher",
+      "name": "auto-git-publisher",
+      "description": "Local guidance",
+      "size": 89,
+      "suggested": false
+    },
+    "query": "optimize Python performance",
+    "meta": {
+      "name": "auto-git-publisher",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "checkpoint-promotion",
+      "name": "checkpoint-promotion",
+      "description": "Local guidance",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "optimize Python performance",
+    "meta": {
+      "name": "checkpoint-promotion",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Local guidance",
+      "size": 82,
+      "suggested": false
+    },
+    "query": "optimize Python performance",
+    "meta": {
+      "name": "code-review",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "frontend-ui-craft",
+      "name": "frontend-ui-craft",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "optimize Python performance",
+    "meta": {
+      "name": "frontend-ui-craft",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "python-performance-optimization",
+      "name": "python-performance-optimization",
+      "description": "Local guidance",
+      "size": 102,
+      "suggested": true
+    },
+    "query": "optimize Python performance",
+    "meta": {
+      "name": "python-performance-optimization",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 14
+  },
+  {
+    "item": {
+      "id": "server-deployment",
+      "name": "server-deployment",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "optimize Python performance",
+    "meta": {
+      "name": "server-deployment",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "svelte-editor",
+      "name": "svelte-editor",
+      "description": "Local guidance",
+      "size": 84,
+      "suggested": false
+    },
+    "query": "optimize Python performance",
+    "meta": {
+      "name": "svelte-editor",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "ui-release",
+      "name": "ui-release",
+      "description": "UI publish automatically",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "optimize Python performance",
+    "meta": {
+      "name": "ui-release",
+      "description": "UI publish automatically"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 9,
+      "suggested": false
+    },
+    "query": "optimize Python performance",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-git-publisher",
+      "name": "auto-git-publisher",
+      "description": "Local guidance",
+      "size": 89,
+      "suggested": false
+    },
+    "query": "svelte editor",
+    "meta": {
+      "name": "auto-git-publisher",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "checkpoint-promotion",
+      "name": "checkpoint-promotion",
+      "description": "Local guidance",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "svelte editor",
+    "meta": {
+      "name": "checkpoint-promotion",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Local guidance",
+      "size": 82,
+      "suggested": false
+    },
+    "query": "svelte editor",
+    "meta": {
+      "name": "code-review",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "frontend-ui-craft",
+      "name": "frontend-ui-craft",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "svelte editor",
+    "meta": {
+      "name": "frontend-ui-craft",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "python-performance-optimization",
+      "name": "python-performance-optimization",
+      "description": "Local guidance",
+      "size": 102,
+      "suggested": false
+    },
+    "query": "svelte editor",
+    "meta": {
+      "name": "python-performance-optimization",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "server-deployment",
+      "name": "server-deployment",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "svelte editor",
+    "meta": {
+      "name": "server-deployment",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "svelte-editor",
+      "name": "svelte-editor",
+      "description": "Local guidance",
+      "size": 84,
+      "suggested": true
+    },
+    "query": "svelte editor",
+    "meta": {
+      "name": "svelte-editor",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 18
+  },
+  {
+    "item": {
+      "id": "ui-release",
+      "name": "ui-release",
+      "description": "UI publish automatically",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "svelte editor",
+    "meta": {
+      "name": "ui-release",
+      "description": "UI publish automatically"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 9,
+      "suggested": false
+    },
+    "query": "svelte editor",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-git-publisher",
+      "name": "auto-git-publisher",
+      "description": "Local guidance",
+      "size": 89,
+      "suggested": false
+    },
+    "query": "rà soát mã",
+    "meta": {
+      "name": "auto-git-publisher",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "checkpoint-promotion",
+      "name": "checkpoint-promotion",
+      "description": "Local guidance",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "rà soát mã",
+    "meta": {
+      "name": "checkpoint-promotion",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Local guidance",
+      "size": 82,
+      "suggested": true
+    },
+    "query": "rà soát mã",
+    "meta": {
+      "name": "code-review",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 5
+  },
+  {
+    "item": {
+      "id": "frontend-ui-craft",
+      "name": "frontend-ui-craft",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "rà soát mã",
+    "meta": {
+      "name": "frontend-ui-craft",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "python-performance-optimization",
+      "name": "python-performance-optimization",
+      "description": "Local guidance",
+      "size": 102,
+      "suggested": false
+    },
+    "query": "rà soát mã",
+    "meta": {
+      "name": "python-performance-optimization",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "server-deployment",
+      "name": "server-deployment",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "rà soát mã",
+    "meta": {
+      "name": "server-deployment",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "svelte-editor",
+      "name": "svelte-editor",
+      "description": "Local guidance",
+      "size": 84,
+      "suggested": false
+    },
+    "query": "rà soát mã",
+    "meta": {
+      "name": "svelte-editor",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "ui-release",
+      "name": "ui-release",
+      "description": "UI publish automatically",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "rà soát mã",
+    "meta": {
+      "name": "ui-release",
+      "description": "UI publish automatically"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 9,
+      "suggested": false
+    },
+    "query": "rà soát mã",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-git-publisher",
+      "name": "auto-git-publisher",
+      "description": "Local guidance",
+      "size": 89,
+      "suggested": false
+    },
+    "query": "hello",
+    "meta": {
+      "name": "auto-git-publisher",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "checkpoint-promotion",
+      "name": "checkpoint-promotion",
+      "description": "Local guidance",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "hello",
+    "meta": {
+      "name": "checkpoint-promotion",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Local guidance",
+      "size": 82,
+      "suggested": false
+    },
+    "query": "hello",
+    "meta": {
+      "name": "code-review",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "frontend-ui-craft",
+      "name": "frontend-ui-craft",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "hello",
+    "meta": {
+      "name": "frontend-ui-craft",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "python-performance-optimization",
+      "name": "python-performance-optimization",
+      "description": "Local guidance",
+      "size": 102,
+      "suggested": false
+    },
+    "query": "hello",
+    "meta": {
+      "name": "python-performance-optimization",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "server-deployment",
+      "name": "server-deployment",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "hello",
+    "meta": {
+      "name": "server-deployment",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "svelte-editor",
+      "name": "svelte-editor",
+      "description": "Local guidance",
+      "size": 84,
+      "suggested": false
+    },
+    "query": "hello",
+    "meta": {
+      "name": "svelte-editor",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "ui-release",
+      "name": "ui-release",
+      "description": "UI publish automatically",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "hello",
+    "meta": {
+      "name": "ui-release",
+      "description": "UI publish automatically"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 9,
+      "suggested": false
+    },
+    "query": "hello",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-git-publisher",
+      "name": "auto-git-publisher",
+      "description": "Local guidance",
+      "size": 89,
+      "suggested": false
+    },
+    "query": "publish to github",
+    "meta": {
+      "name": "auto-git-publisher",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "checkpoint-promotion",
+      "name": "checkpoint-promotion",
+      "description": "Local guidance",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "publish to github",
+    "meta": {
+      "name": "checkpoint-promotion",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Local guidance",
+      "size": 82,
+      "suggested": false
+    },
+    "query": "publish to github",
+    "meta": {
+      "name": "code-review",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "frontend-ui-craft",
+      "name": "frontend-ui-craft",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "publish to github",
+    "meta": {
+      "name": "frontend-ui-craft",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "python-performance-optimization",
+      "name": "python-performance-optimization",
+      "description": "Local guidance",
+      "size": 102,
+      "suggested": false
+    },
+    "query": "publish to github",
+    "meta": {
+      "name": "python-performance-optimization",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "server-deployment",
+      "name": "server-deployment",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "publish to github",
+    "meta": {
+      "name": "server-deployment",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "svelte-editor",
+      "name": "svelte-editor",
+      "description": "Local guidance",
+      "size": 84,
+      "suggested": false
+    },
+    "query": "publish to github",
+    "meta": {
+      "name": "svelte-editor",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "ui-release",
+      "name": "ui-release",
+      "description": "UI publish automatically",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "publish to github",
+    "meta": {
+      "name": "ui-release",
+      "description": "UI publish automatically"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 9,
+      "suggested": false
+    },
+    "query": "publish to github",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-git-publisher",
+      "name": "auto-git-publisher",
+      "description": "Local guidance",
+      "size": 89,
+      "suggested": false
+    },
+    "query": "auto-git-publisher",
+    "meta": {
+      "name": "auto-git-publisher",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "checkpoint-promotion",
+      "name": "checkpoint-promotion",
+      "description": "Local guidance",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "auto-git-publisher",
+    "meta": {
+      "name": "checkpoint-promotion",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Local guidance",
+      "size": 82,
+      "suggested": false
+    },
+    "query": "auto-git-publisher",
+    "meta": {
+      "name": "code-review",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "frontend-ui-craft",
+      "name": "frontend-ui-craft",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "auto-git-publisher",
+    "meta": {
+      "name": "frontend-ui-craft",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "python-performance-optimization",
+      "name": "python-performance-optimization",
+      "description": "Local guidance",
+      "size": 102,
+      "suggested": false
+    },
+    "query": "auto-git-publisher",
+    "meta": {
+      "name": "python-performance-optimization",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "server-deployment",
+      "name": "server-deployment",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "auto-git-publisher",
+    "meta": {
+      "name": "server-deployment",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "svelte-editor",
+      "name": "svelte-editor",
+      "description": "Local guidance",
+      "size": 84,
+      "suggested": false
+    },
+    "query": "auto-git-publisher",
+    "meta": {
+      "name": "svelte-editor",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "ui-release",
+      "name": "ui-release",
+      "description": "UI publish automatically",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "auto-git-publisher",
+    "meta": {
+      "name": "ui-release",
+      "description": "UI publish automatically"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 9,
+      "suggested": false
+    },
+    "query": "auto-git-publisher",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-git-publisher",
+      "name": "auto-git-publisher",
+      "description": "Local guidance",
+      "size": 89,
+      "suggested": false
+    },
+    "query": "deploy ui",
+    "meta": {
+      "name": "auto-git-publisher",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "checkpoint-promotion",
+      "name": "checkpoint-promotion",
+      "description": "Local guidance",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "deploy ui",
+    "meta": {
+      "name": "checkpoint-promotion",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Local guidance",
+      "size": 82,
+      "suggested": false
+    },
+    "query": "deploy ui",
+    "meta": {
+      "name": "code-review",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "frontend-ui-craft",
+      "name": "frontend-ui-craft",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "deploy ui",
+    "meta": {
+      "name": "frontend-ui-craft",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "python-performance-optimization",
+      "name": "python-performance-optimization",
+      "description": "Local guidance",
+      "size": 102,
+      "suggested": false
+    },
+    "query": "deploy ui",
+    "meta": {
+      "name": "python-performance-optimization",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "server-deployment",
+      "name": "server-deployment",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "deploy ui",
+    "meta": {
+      "name": "server-deployment",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "svelte-editor",
+      "name": "svelte-editor",
+      "description": "Local guidance",
+      "size": 84,
+      "suggested": false
+    },
+    "query": "deploy ui",
+    "meta": {
+      "name": "svelte-editor",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "ui-release",
+      "name": "ui-release",
+      "description": "UI publish automatically",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "deploy ui",
+    "meta": {
+      "name": "ui-release",
+      "description": "UI publish automatically"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 9,
+      "suggested": false
+    },
+    "query": "deploy ui",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-git-publisher",
+      "name": "auto-git-publisher",
+      "description": "Local guidance",
+      "size": 89,
+      "suggested": false
+    },
+    "query": "server deployment",
+    "meta": {
+      "name": "auto-git-publisher",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "checkpoint-promotion",
+      "name": "checkpoint-promotion",
+      "description": "Local guidance",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "server deployment",
+    "meta": {
+      "name": "checkpoint-promotion",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Local guidance",
+      "size": 82,
+      "suggested": false
+    },
+    "query": "server deployment",
+    "meta": {
+      "name": "code-review",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "frontend-ui-craft",
+      "name": "frontend-ui-craft",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "server deployment",
+    "meta": {
+      "name": "frontend-ui-craft",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "python-performance-optimization",
+      "name": "python-performance-optimization",
+      "description": "Local guidance",
+      "size": 102,
+      "suggested": false
+    },
+    "query": "server deployment",
+    "meta": {
+      "name": "python-performance-optimization",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "server-deployment",
+      "name": "server-deployment",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "server deployment",
+    "meta": {
+      "name": "server-deployment",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "svelte-editor",
+      "name": "svelte-editor",
+      "description": "Local guidance",
+      "size": 84,
+      "suggested": false
+    },
+    "query": "server deployment",
+    "meta": {
+      "name": "svelte-editor",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "ui-release",
+      "name": "ui-release",
+      "description": "UI publish automatically",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "server deployment",
+    "meta": {
+      "name": "ui-release",
+      "description": "UI publish automatically"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 9,
+      "suggested": false
+    },
+    "query": "server deployment",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-git-publisher",
+      "name": "auto-git-publisher",
+      "description": "Local guidance",
+      "size": 89,
+      "suggested": false
+    },
+    "query": "checkpoint promotion",
+    "meta": {
+      "name": "auto-git-publisher",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "checkpoint-promotion",
+      "name": "checkpoint-promotion",
+      "description": "Local guidance",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "checkpoint promotion",
+    "meta": {
+      "name": "checkpoint-promotion",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Local guidance",
+      "size": 82,
+      "suggested": false
+    },
+    "query": "checkpoint promotion",
+    "meta": {
+      "name": "code-review",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "frontend-ui-craft",
+      "name": "frontend-ui-craft",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "checkpoint promotion",
+    "meta": {
+      "name": "frontend-ui-craft",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "python-performance-optimization",
+      "name": "python-performance-optimization",
+      "description": "Local guidance",
+      "size": 102,
+      "suggested": false
+    },
+    "query": "checkpoint promotion",
+    "meta": {
+      "name": "python-performance-optimization",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "server-deployment",
+      "name": "server-deployment",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "checkpoint promotion",
+    "meta": {
+      "name": "server-deployment",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "svelte-editor",
+      "name": "svelte-editor",
+      "description": "Local guidance",
+      "size": 84,
+      "suggested": false
+    },
+    "query": "checkpoint promotion",
+    "meta": {
+      "name": "svelte-editor",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "ui-release",
+      "name": "ui-release",
+      "description": "UI publish automatically",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "checkpoint promotion",
+    "meta": {
+      "name": "ui-release",
+      "description": "UI publish automatically"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 9,
+      "suggested": false
+    },
+    "query": "checkpoint promotion",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "auto-git-publisher",
+      "name": "auto-git-publisher",
+      "description": "Local guidance",
+      "size": 89,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "auto-git-publisher",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "checkpoint-promotion",
+      "name": "checkpoint-promotion",
+      "description": "Local guidance",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "checkpoint-promotion",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Local guidance",
+      "size": 82,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "code-review",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "frontend-0",
+      "name": "frontend-0",
+      "description": "Local guidance",
+      "size": 81,
+      "suggested": true
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "frontend-0",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 5
+  },
+  {
+    "item": {
+      "id": "frontend-1",
+      "name": "frontend-1",
+      "description": "Local guidance",
+      "size": 81,
+      "suggested": true
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "frontend-1",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 5
+  },
+  {
+    "item": {
+      "id": "frontend-2",
+      "name": "frontend-2",
+      "description": "Local guidance",
+      "size": 81,
+      "suggested": true
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "frontend-2",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 5
+  },
+  {
+    "item": {
+      "id": "frontend-3",
+      "name": "frontend-3",
+      "description": "Local guidance",
+      "size": 81,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "frontend-3",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 5
+  },
+  {
+    "item": {
+      "id": "frontend-4",
+      "name": "frontend-4",
+      "description": "Local guidance",
+      "size": 81,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "frontend-4",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 5
+  },
+  {
+    "item": {
+      "id": "frontend-ui-craft",
+      "name": "frontend-ui-craft",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "frontend-ui-craft",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 5
+  },
+  {
+    "item": {
+      "id": "python-performance-optimization",
+      "name": "python-performance-optimization",
+      "description": "Local guidance",
+      "size": 102,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "python-performance-optimization",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "server-deployment",
+      "name": "server-deployment",
+      "description": "Local guidance",
+      "size": 88,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "server-deployment",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "svelte-editor",
+      "name": "svelte-editor",
+      "description": "Local guidance",
+      "size": 84,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "svelte-editor",
+      "description": "Local guidance"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "ui-release",
+      "name": "ui-release",
+      "description": "UI publish automatically",
+      "size": 91,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {
+      "name": "ui-release",
+      "description": "UI publish automatically"
+    },
+    "activeFiles": [],
+    "expected": 0
+  },
+  {
+    "item": {
+      "id": "global:rules",
+      "name": "Quy tắc chung Gemini",
+      "description": "Áp dụng hướng dẫn chung từ GEMINI.md khi bạn chọn mục này.",
+      "size": 9,
+      "suggested": false
+    },
+    "query": "thiết kế giao diện",
+    "meta": {},
+    "activeFiles": [],
+    "expected": 0
+  }
+]

@@ -2,8 +2,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const icon = window.RelayIcon;
-const names = {auto:'Tự động', codex:'Codex', gemini:'Gemini', claude:'Claude', spark:'Muse Spark'};
+const names = {auto:'Tự động', room:'Phòng chat', codex:'Codex', gemini:'Gemini', claude:'Claude', muse:'Muse Web', spark:'Muse Spark'};
 const providers = ['codex','gemini','claude'];
+const roomAll = ['gemini','claude','codex','muse'];
 const geminiCatalog = [
   'gemini-4-neon-medium','gemini-4-neon-high','gemini-4-neon-xhigh','gemini-4-neon-low',
   'gemini-4-carbon-medium','gemini-4-carbon-high','gemini-4-carbon-low',
@@ -49,7 +50,7 @@ for (const node of document.querySelectorAll('[data-i]')){
 const modal=$('modal'), content=$('content'), actions=$('actions'), confirm=$('confirmDialog');
 const prompt=$('prompt'), shell=$('shell'), menu=$('menu');
 const drafts=new Map(), approved=new Set();
-let state, spark, writing=false, stopping=false, sending=false, exiting=false;
+let state, spark, writing=false, stopping=false, sending=false, exiting=false, pendingHandoff=null;
 let menuAnchor=null, toastTimer, editorChanged, saveDialog, refreshTimer;
 const isBusy=()=>state.busy||sending||writing;
 const warn=err=>notify(err.message||String(err),true);
@@ -147,7 +148,7 @@ function activateChat(next,removedKey=null){
   if(previous!==removedKey){
     if(prompt.value)drafts.set(previous,prompt.value);else drafts.delete(previous);
   }
-  hideSlash();state=next;
+  hideSlash();clearHandoff();state=next;
   if(previous!==draftKey()||previous===removedKey)prompt.value=drafts.get(draftKey())||'';
   drawProject();if(!flowActive)prompt.focus();
 }
@@ -312,8 +313,46 @@ new ResizeObserver(([entry])=>{
 }).observe($('composer'));
 $('skip').onclick=()=>flowActive?focusPlan():prompt.focus();
 function paidRoute(){return state.settings.fallback&&spark?.enabled&&spark.hasKey;}
+const codexApiActive=()=>state?.codexAuth?.mode==='api_key';
+const codexBillingNote=()=>codexApiActive()?' Khi Codex chạy, Relay gửi yêu cầu đến '+state.codexAuth.baseUrl+'. Nhà cung cấp có thể tính phí.':'';
+const roomMembers=()=>state?.room?.members?.length?state.room.members:roomAll;
+const isRoomMode=()=>state?.settings?.first==='room';
+const roomSummary=()=>roomMembers().map(k=>names[k]).join(' · ');
+function activeAccount(key){
+  const list=state?.accounts?.accounts?.[key]||[];
+  const id=state?.accounts?.active?.[key]||'default';
+  return list.find(a=>a.id===id)||list[0]||null;
+}
+function clearHandoff(){pendingHandoff=null;const bar=$('handoffBar');if(bar){bar.hidden=true;bar.replaceChildren();}}
+function renderHandoffBar(){
+  const bar=$('handoffBar');if(!bar)return;
+  if(!pendingHandoff||pendingHandoff.path!==state.path||pendingHandoff.conversation!==(state.conversation||'')||state.busy){
+    bar.hidden=true;bar.replaceChildren();return;
+  }
+  const {from,targets}=pendingHandoff;
+  const labels=targets.map(t=>t.name).join(', ');
+  const firstNote=targets[0]?.note||'';
+  const text=create('div','handoff-text');
+  text.append(create('strong','',from),' muốn chuyển tiếp cho ',create('strong','',labels),firstNote?' · '+firstNote:'');
+  const btns=create('div','handoff-actions');
+  btns.append(
+    btn('Bỏ qua',clearHandoff,'secondary'),
+    btn('Chạy '+labels,async()=>{
+      if(isBusy()||!pendingHandoff)return;
+      const runTargets=pendingHandoff.targets;
+      clearHandoff();sending=true;controls();
+      try{
+        const rows=await call('room_continue',{targets:runTargets,path:state.path,conversation:state.conversation||''});
+        stopping=false;state.busy=true;history(rows,true);
+      }catch(e){warn(e);}finally{sending=false;controls();prompt.focus();}
+    },'primary','route')
+  );
+  bar.replaceChildren(text,btns);bar.hidden=false;
+}
 function route(){
-  const {first,fallback}=state.settings;const lead=first==='auto'?'gemini':first;
+  const {first,fallback}=state.settings;
+  if(first==='room')return roomMembers();
+  const lead=first==='auto'?'gemini':first;
   return [lead,...(fallback?providers.filter(k=>k!==lead):[]),...(paidRoute()?['spark']:[])];
 }
 function policyName(){
@@ -324,8 +363,8 @@ function policyName(){
 function preferences(){
   const {first,fallback,gemini}=state.settings;
   const geminiName=state.leadWorker?'Neon High / Medium':geminiLabel(gemini);
-  const modelText=first==='auto'?'Tự động · '+geminiName:first==='gemini'?'Gemini · '+geminiName:names[first];
-  $('model').replaceChildren(svg(first==='auto'?'route':first),create('span','ellipsis',modelText),svg('chevron-down',14));
+  const modelText=first==='room'?'Phòng chat · '+roomMembers().length+' AI':first==='auto'?'Tự động · '+geminiName:first==='gemini'?'Gemini · '+geminiName:names[first];
+  $('model').replaceChildren(svg(first==='room'?'users':first==='auto'?'route':first),create('span','ellipsis',modelText),svg('chevron-down',14));
   const modeLabel=policyName();
   $('policyBtn').replaceChildren(svg('shield',14),create('span','',modeLabel),svg('chevron-down',13));
   $('policyBtn').classList.toggle('turbo',modeLabel==='Turbo');
@@ -337,9 +376,21 @@ function preferences(){
     $('ctxCheckout').replaceChildren(svg('laptop',14),create('span','ellipsis',execLabel),svg('chevron-down',12));
   }
   updateContextBadge();
+  if(first==='room'){
+    $('disclosure').textContent='Phòng chat nhóm ('+roomSummary()+'): nhắn chung để cả phòng lần lượt trả lời, hoặc gõ @gemini @claude @codex @muse để gọi đích danh và điều hướng.';
+    return;
+  }
   if(!state.path){
-    const routing=paidRoute()?'Khi hết hạn mức, Relay có thể chuyển hội thoại sang model khác, kể cả Muse Spark có phí.':fallback?'Khi hết hạn mức, Relay có thể chuyển nội dung chat sang model khác.':'Chỉ '+names[route()[0]]+' nhận yêu cầu và lịch sử Chat trực tiếp.';
+    const routing=first==='muse'
+      ?(fallback?(paidRoute()?'Bắt đầu với Muse Web (muse.ai); khi hết hạn mức có thể chuyển sang model khác, kể cả Muse Spark có phí.':'Bắt đầu với Muse Web (muse.ai); khi hết hạn mức có thể chuyển sang model khác.'):'Gửi qua cửa sổ Muse Web (muse.ai) tích hợp và tự lược bỏ thông tin nhạy cảm.')
+      :paidRoute()?'Khi hết hạn mức, Relay có thể chuyển hội thoại sang model khác, kể cả Muse Spark có phí.':fallback?'Khi hết hạn mức, Relay có thể chuyển nội dung chat sang model khác.':'Chỉ '+names[route()[0]]+' nhận yêu cầu và lịch sử Chat trực tiếp.';
     $('disclosure').textContent='Chỉ trả lời bằng văn bản. '+routing;
+    return;
+  }
+  if(first==='muse'){
+    $('disclosure').textContent=fallback
+      ?'Bắt đầu với Muse Web (chỉ văn bản qua muse.ai); nếu chuyển sang CLI, model '+(state.readOnly?'chỉ đọc tệp dự án.':'có thể sửa tệp dự án.')+(paidRoute()?' Muse Spark API có tính phí.':'')
+      :'Muse Web chỉ trả lời bằng văn bản qua muse.ai, không sửa trực tiếp tệp dự án.';
     return;
   }
   if(state.readOnly){
@@ -395,7 +446,21 @@ function geminiMenu(anchor){
 }
 function modelsMenu(anchor){
   const cfg=state.settings;
-  pop(anchor,['Model ưu tiên',...['auto',...providers].map(k=>({text:names[k],sub:k==='auto'?'Bắt đầu với Gemini ('+geminiLabel(cfg.gemini)+')':k==='gemini'?geminiLabel(cfg.gemini)+' · '+cfg.gemini:cfg[k]||'Mặc định của CLI',icon:k==='auto'?'route':k,checked:cfg.first===k,run:()=>configure({first:k})})),null,{text:'Xoay chuyển model Gemini…',sub:'Đang dùng: '+geminiLabel(cfg.gemini)+' · Ctrl+Shift+G',icon:'gemini',run:()=>setTimeout(()=>geminiMenu(anchor),0)},{text:'Muse Spark API',icon:'spark',sub:paidRoute()?'Dự phòng có phí · Đang bật':'Dự phòng có phí · Đang tắt',run:sparkDialog}]);
+  pop(anchor,['Model ưu tiên',...['auto','room',...providers,'muse'].map(k=>({text:names[k],sub:k==='room'?roomSummary():k==='auto'?'Bắt đầu với Gemini ('+geminiLabel(cfg.gemini)+')':k==='gemini'?geminiLabel(cfg.gemini)+' · '+cfg.gemini:k==='muse'?'muse.ai · Đăng nhập tích hợp':cfg[k]||'Mặc định của CLI',icon:k==='room'?'users':k==='auto'?'route':k,checked:cfg.first===k,run:()=>configure({first:k})})),null,{text:'Xoay chuyển model Gemini…',sub:'Đang dùng: '+geminiLabel(cfg.gemini)+' · Ctrl+Shift+G',icon:'gemini',run:()=>setTimeout(()=>geminiMenu(anchor),0)},{text:'Muse Spark API',icon:'spark',sub:paidRoute()?'Dự phòng có phí · Đang bật':'Dự phòng có phí · Đang tắt',run:sparkDialog}]);
+}
+async function updateRoom(payload){
+  if(isBusy())return;writing=true;controls();
+  try{state.room=await call('room_config',payload);preferences();}
+  catch(e){warn(e);}finally{writing=false;controls();}
+}
+function toggleRoomMember(key){
+  const cur=roomMembers();
+  const next=cur.includes(key)?cur.filter(k=>k!==key):roomAll.filter(k=>cur.includes(k)||k===key);
+  if(!next.length){notify('Phòng chat cần ít nhất 1 model đang bật.',true);return;}
+  void updateRoom({members:next});
+}
+function toggleRoomAutoHandoff(){
+  void updateRoom({autoHandoff:!state.room?.autoHandoff});
 }
 $('model').onclick=()=>modelsMenu($('model'));
 async function setExecMode(mode){
@@ -541,6 +606,7 @@ function chatSkills(){
   }).catch(warn);
 }
 const SLASH_CMDS=[
+  {cmd:'/room',sub:'Bật/tắt chế độ Phòng chat nhóm đa AI',icon:'users',run:()=>configure({first:isRoomMode()?'auto':'room'})},
   {cmd:'/new',sub:'Tạo hội thoại mới trống',icon:'plus',run:()=>newConversation()},
   {cmd:'/compact',sub:'Nén ngữ cảnh hội thoại hiện tại',icon:'refresh',run:()=>compactChat()},
   {cmd:'/lead',sub:'Gửi lượt này bằng Gemini Neon High (chuyên sâu)',icon:'gemini',insert:'/lead '},
@@ -608,27 +674,48 @@ function updateSlashMenu(){
     const start=pos-q.length-1;
     slashRange={kind:'mention',start,end:pos};
     clearTimeout(mentionTimer);
+    const ql=q.toLowerCase();
+    const aiRows=[
+      {label:'@all · Cả phòng chat',sub:roomSummary(),icon:'users',insert:'@all ',keys:['all','everyone','room','team','phong']},
+      {label:'@gemini · Gemini',sub:'Gọi đích danh Gemini',icon:'gemini',insert:'@gemini ',keys:['gemini','neon']},
+      {label:'@claude · Claude',sub:'Gọi đích danh Claude',icon:'claude',insert:'@claude ',keys:['claude','sonnet']},
+      {label:'@codex · Codex / GPT',sub:'Gọi đích danh Codex',icon:'codex',insert:'@codex ',keys:['codex','gpt']},
+      {label:'@muse · Muse Web',sub:'Gọi đích danh Muse Web (muse.ai)',icon:'muse',insert:'@muse ',keys:['muse','museweb']},
+    ].filter(item=>!ql||item.keys.some(k=>k.startsWith(ql))||item.label.toLowerCase().includes(ql));
+    if(aiRows.length){slashItems=aiRows;slashIdx=0;paintSlash();}
     const reqId=++mentionReq;
     mentionTimer=setTimeout(async()=>{
       try{
         const rows=await call('mentions',{query:q});
         if(reqId!==mentionReq||!slashRange||slashRange.kind!=='mention')return;
-        slashItems=rows.map(r=>({
+        const extra=rows.map(r=>({
           label:(r.kind==='skill'?'Skill · ':'')+r.label,
           sub:r.sub||r.value,
           icon:r.kind==='skill'?'workflow':r.kind==='dir'?'folder':'notes',
           insert:(r.kind==='skill'?r.value:'@'+r.value)+' ',
         }));
+        slashItems=[...aiRows,...extra];
         slashIdx=0;paintSlash();
-      }catch{if(reqId===mentionReq)hideSlash();}
+      }catch{if(reqId===mentionReq&&!aiRows.length)hideSlash();}
     },120);
     return;
   }
   hideSlash();
 }
+function detectUserMentions(text){
+  const re=/(?:^|[^\p{L}\p{N}_.@-])@([\p{L}\p{N}_]+)(?![\p{L}\p{N}_.-])/gu;
+  const map={gemini:'gemini',neon:'gemini',claude:'claude',sonnet:'claude',codex:'codex',gpt:'codex',muse:'muse',museweb:'muse'};
+  let all=false;const list=[];
+  for(const m of (text||'').matchAll(re)){
+    const tok=m[1].toLowerCase();
+    if(['all','everyone','room','team','phong','phòng'].includes(tok))all=true;
+    else if(map[tok]&&!list.includes(map[tok]))list.push(map[tok]);
+  }
+  return {all,list};
+}
 async function submit(retry=false){
   if(isBusy()||modal.open||confirm.open||exiting)return;
-  hideSlash();
+  hideSlash();clearHandoff();
   const owner=state,key=draftKey(),text=prompt.value;
   if(!retry&&!text.trim())return;
   if(!retry&&[...text].length>20000){notify('Mỗi yêu cầu tối đa 20.000 ký tự.',true);return;}
@@ -639,17 +726,38 @@ async function submit(retry=false){
   }
   if(retry){
     const last=state.messages.at(-1);if(!last)return;
-    const intro=last.provider==='Muse'?'Yêu cầu gần nhất đã được trả lời trên Muse. Relay sẽ gửi lại cho '+names[route()[0]]+'. ':last.role==='assistant'?'AI đã trả lời yêu cầu gần nhất. ':'';
+    const intro=(last.provider==='Muse'||last.provider==='Muse Web')?'Yêu cầu gần nhất đã được trả lời trên Muse. Relay sẽ gửi lại cho '+names[route()[0]]+'. ':last.role==='assistant'?'AI đã trả lời yêu cầu gần nhất. ':'';
     const detail=state.path?'Gửi lại có thể khiến AI lặp lại thao tác đã thực hiện.':'Relay sẽ gửi lại yêu cầu gần nhất của Chat trực tiếp. Lượt này có thể dùng thêm hạn mức.';
     if(!await ask('Thử lại yêu cầu?',intro+detail,'Gửi lại'))return;
   }
-  if(state.settings.fallback&&!approved.has(key)){
-    const billing=paidRoute()?'\n\nNếu cả ba CLI hết hạn mức, Relay sẽ gửi ngữ cảnh tới Muse Spark qua Meta Model API tính phí. Ngân sách tháng trên máy này là '+usd(spark.limitCents/100)+'.':'';
-    const sharing=state.path?'Khi hết hạn mức, Relay có thể chuyển yêu cầu, ghi chú, lịch sử, tiến độ và trạng thái Git giữa Codex, Gemini và Claude.':'Khi hết hạn mức, Relay có thể chuyển yêu cầu và lịch sử Chat trực tiếp giữa Codex, Gemini và Claude.';
-    const access=!state.path?'':state.readOnly?' Các model chỉ được đọc tệp dự án.':' Các model có thể đọc và sửa tệp dự án.';
-    const skills=' Relay tự áp dụng skill khớp với yêu cầu.';
-    if(!await ask('Cho phép tự chuyển model?',sharing+access+skills+billing+'\n\nLựa chọn áp dụng cho hội thoại này đến khi thoát Relay. Để dùng một model, hãy giữ bản nháp và chọn Thủ công.',paidRoute()?'Cho phép tính phí':'Cho phép','Giữ bản nháp'))return;
-    approved.add(key);
+  const activeText=retry?(state.messages.findLast(m=>m.role==='user')?.text||''):text;
+  const parsed=detectUserMentions(activeText);
+  const members=roomMembers();
+  const isRoomTurn=parsed.all||parsed.list.length>0||isRoomMode();
+  const roomTargets=parsed.all?members:parsed.list.length?parsed.list:members;
+  const needsApproval=isRoomTurn
+    ?(roomTargets.length>1||(parsed.list.length>0&&state.room?.autoHandoff&&members.length>1))
+    :state.settings.fallback;
+  if(needsApproval&&!approved.has(key)){
+    if(isRoomTurn){
+      const namesList=(parsed.list.length&&!state.room?.autoHandoff?parsed.list:members).map(k=>names[k]).join(', ');
+      const handoffNote=state.room?.autoHandoff?' Khi một model được gọi đích danh, nó có thể tự điều hướng sang thành viên khác (tối đa 4 lượt).':'';
+      const museNote=members.includes('muse')?' Tin gửi sang Muse Web (muse.ai) được tự lược bỏ thông tin nhạy cảm.':'';
+      if(!await ask('Cho phép chạy Phòng chat?',
+        'Các thành viên '+namesList+' sẽ chia sẻ lịch sử hội thoại để trả lời lần lượt như nhóm chat thật.'+handoffNote+museNote+(members.includes('codex')?codexBillingNote():'')+'\n\nLựa chọn áp dụng cho hội thoại này đến khi thoát Relay.',
+        members.includes('codex')&&codexApiActive()?'Cho phép tính phí':'Cho phép','Giữ bản nháp'))return;
+      approved.add(key);
+    }else{
+      const hasMuse=route().includes('muse');
+      const listLabel=hasMuse?'Muse Web, Codex, Gemini và Claude':'Codex, Gemini và Claude';
+      const museNote=hasMuse?' Nội dung gửi sang Muse Web qua Bridge (127.0.0.1:8787) được lược bỏ đường dẫn riêng và thông tin nhạy cảm.':'';
+      const billing=paidRoute()?'\n\nNếu cả ba CLI hết hạn mức, Relay sẽ gửi ngữ cảnh tới Muse Spark qua Meta Model API tính phí. Ngân sách tháng trên máy này là '+usd(spark.limitCents/100)+'.':'';
+      const sharing=state.path?'Khi hết hạn mức, Relay có thể chuyển yêu cầu, ghi chú, lịch sử, tiến độ và trạng thái Git giữa '+listLabel+'.':'Khi hết hạn mức, Relay có thể chuyển yêu cầu và lịch sử Chat trực tiếp giữa '+listLabel+'.';
+      const access=!state.path?'':state.readOnly?' Các model chỉ được đọc tệp dự án.':' Các model CLI có thể đọc và sửa tệp dự án.';
+      const skills=' Relay tự áp dụng skill khớp với yêu cầu.';
+      if(!await ask('Cho phép tự chuyển model?',sharing+museNote+access+skills+codexBillingNote()+billing+'\n\nLựa chọn áp dụng cho hội thoại này đến khi thoát Relay. Để dùng một model, hãy giữ bản nháp và chọn Thủ công.',paidRoute()||codexApiActive()?'Cho phép tính phí':'Cho phép','Giữ bản nháp'))return;
+      approved.add(key);
+    }
   }
   if(owner!==state||isBusy()||exiting)return;
   sending=true;controls();
@@ -713,13 +821,34 @@ function settings(){
     if(select){for(const name of new Set([state.settings[key],...vals]))input.add(new Option(key==='gemini'?geminiLabel(name)+' · '+name:name,name));}
     else{input.type='text';input.autocomplete='off';input.spellcheck=false;input.placeholder=key==='codex'?'Mặc định của CLI':key+'-…';}
     input.value=state.settings[key];content.append(label,input);
+    if(key==='codex'&&window.__TAURI__){
+      label.append(' · tên model CLI');
+      input.oninput=()=>{
+        if(!/^sk-/i.test(input.value.trim()))return;
+        input.value=state.settings[key];notify('Hãy dán key trong Kết nối Codex → API key.');
+      };
+    }
   }
-  content.append(create('p','helper','Gemini và Claude dùng Antigravity CLI. Orchestrator giao việc cho Muse qua Bridge.'));
+  content.append(create('p','helper','Gemini và Claude dùng Antigravity CLI. Muse Web (chat trực tiếp và Orchestrator) dùng Muse Bridge cục bộ.'));
+  if(window.__TAURI__){
+    const codexButton=btn('Kết nối Codex',async()=>{
+      if(editorChanged?.()&&!await ask('Bỏ thay đổi model?','Lưu cài đặt model trước nếu muốn giữ thay đổi.','Bỏ thay đổi','Quay lại'))return;
+      codexAuthDialog();
+    },'poprow spark-button','codex');
+    codexButton.id='codexAuthOpen';
+    codexButton.append(create('span','end',codexApiActive()?'API key':'ChatGPT'),svg('chevron-right',14));content.append(codexButton);
+  }
   const sparkButton=btn('Muse Spark API',async()=>{
     if(editorChanged?.()&&!await ask('Bỏ thay đổi model?','Lưu cài đặt model trước nếu muốn giữ thay đổi.','Bỏ thay đổi','Quay lại'))return;
     sparkDialog();
   },'poprow spark-button','spark');
   sparkButton.append(create('span','end',spark.enabled?'Đang bật':'Đang tắt'),svg('chevron-right',14));content.append(sparkButton);
+  const accBtn=btn('Quản lý đa tài khoản',async()=>{
+    if(editorChanged?.()&&!await ask('Bỏ thay đổi model?','Lưu cài đặt model trước nếu muốn giữ thay đổi.','Bỏ thay đổi','Quay lại'))return;
+    accountsDialog();
+  },'poprow spark-button','users');
+  const totalExtra=roomAll.reduce((n,k)=>n+Math.max(0,(state.accounts?.accounts?.[k]?.length||1)-1),0);
+  accBtn.append(create('span','end',totalExtra?'+'+totalExtra+' acc':'Mặc định'),svg('chevron-right',14));content.append(accBtn);
   editorChanged=()=>providers.some(k=>inputs[k].value!==state.settings[k]);
   formActions(async()=>{
     const data=Object.fromEntries(providers.map(k=>[k,inputs[k].value.trim()]));
@@ -727,6 +856,234 @@ function settings(){
   },'Lưu cài đặt');inputs.codex.focus();
 }
 $('settings').onclick=settings;
+function accountsDialog(initialTab='codex'){
+  if(isBusy())return;
+  dialog('Quản lý tài khoản (Đa tài khoản)',580);
+  let activeTab=roomAll.includes(initialTab)?initialTab:'codex';
+  const kindLabels={default:'Mặc định',oauth:'ChatGPT OAuth',api_key:'API Key',claude_cli:'Claude Code OAuth',gemini_api_key:'Gemini API Key',muse_web:'Muse Web'};
+  const rotateBox=create('label','option spark-enabled','Tự đổi sang tài khoản kế tiếp cùng agent khi hết hạn mức');
+  const rotateInput=create('input');rotateInput.type='checkbox';rotateInput.id='accAutoRotate';rotateInput.checked=!!state.accounts?.autoRotate;
+  rotateInput.onchange=async()=>{
+    try{state.accounts=await call('account_auto_rotate',{enabled:rotateInput.checked});notify(rotateInput.checked?'Đã bật tự đổi tài khoản khi hết hạn mức.':'Đã tắt tự đổi tài khoản.');}
+    catch(e){rotateInput.checked=!rotateInput.checked;warn(e);}
+  };
+  rotateBox.prepend(rotateInput);
+  const tabs=create('div','acc-tabs');tabs.setAttribute('role','tablist');
+  const panel=create('div');
+  content.append(rotateBox,tabs,panel);
+  actions.append(btn('Đóng',closeDialog,'primary'));
+
+  function renderTabs(){
+    tabs.replaceChildren();
+    for(const key of roomAll){
+      const list=state.accounts?.accounts?.[key]||[];
+      const b=btn(names[key],()=>{activeTab=key;renderTabs();renderPanel();},'acc-tab',key);
+      b.dataset.tab=key;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(activeTab===key));
+      if(list.length>1)b.append(create('span','acc-count',String(list.length)));
+      tabs.append(b);
+    }
+  }
+
+  function renderPanel(){
+    panel.replaceChildren();
+    const key=activeTab;
+    const list=state.accounts?.accounts?.[key]||[];
+    const activeId=state.accounts?.active?.[key]||'default';
+    const listEl=create('div','acc-list');listEl.id='accList';
+
+    for(const acc of list){
+      const isCur=acc.id===activeId;
+      const row=create('div','acc-row');row.dataset.active=String(isCur);row.dataset.accountId=acc.id;
+      const head=create('div','acc-head');
+      const title=create('div','acc-title');
+      title.append(create('strong','',acc.label),create('span','acc-kind',kindLabels[acc.kind]||acc.kind));
+      if(acc.model)title.append(create('small','',acc.model));
+      head.append(title);
+      if(isCur)head.append(create('span','acc-active','Đang dùng'));
+      row.append(head);
+
+      const st=create('p','acc-status','');
+      if(acc.baseUrl)st.textContent=acc.baseUrl;
+      else if(acc.kind==='oauth'||acc.kind==='claude_cli'||acc.kind==='muse_web')st.textContent=acc.hasSession?'Đã có thư mục phiên cục bộ.':'Chưa đăng nhập.';
+      row.append(st);
+
+      const act=create('div','acc-actions');
+      if(!isCur){
+        act.append(btn('Dùng acc này',async()=>{
+          try{state.accounts=await call('account_select',{provider:key,id:acc.id});preferences();renderInspector();renderTabs();renderPanel();notify('Đã chuyển '+names[key]+' sang '+acc.label+'.');}
+          catch(e){warn(e);}
+        },'primary'));
+      }
+      if(acc.kind==='oauth'||acc.kind==='claude_cli'||acc.kind==='muse_web'||(key==='codex'&&acc.kind==='default')){
+        act.append(btn('Đăng nhập',async()=>{
+          try{const res=await call('account_login',{provider:key,id:acc.id});st.dataset.state='checking';st.textContent=res.detail||'Đã mở cửa sổ đăng nhập.';}
+          catch(e){warn(e);}
+        },'secondary','external'));
+      }
+      act.append(btn('Kiểm tra',async()=>{
+        st.dataset.state='checking';st.textContent='Đang kiểm tra…';
+        try{const res=await call('account_check',{provider:key,id:acc.id});st.dataset.state=res.state||'unknown';st.textContent=res.detail||'Đã kiểm tra.';}
+        catch(e){st.dataset.state='unknown';st.textContent=e.message;}
+      },'secondary','refresh'));
+      if(acc.id!=='default'){
+        act.append(btn('Xóa',async()=>{
+          if(!await ask('Xóa tài khoản '+acc.label+'?','Thư mục phiên cục bộ của tài khoản này sẽ bị xóa khỏi Relay.','Xóa'))return;
+          try{state.accounts=await call('account_remove',{provider:key,id:acc.id});preferences();renderInspector();renderTabs();renderPanel();notify('Đã xóa tài khoản '+acc.label+'.');}
+          catch(e){warn(e);}
+        },'secondary','x'));
+      }
+      row.append(act);
+      listEl.append(row);
+    }
+    panel.append(listEl);
+
+    const form=create('div','acc-form');
+    form.append(create('h4','','+ Thêm tài khoản '+names[key]));
+    if(key==='gemini'){
+      form.append(create('p','helper','Antigravity OAuth lưu 1 tài khoản Google trong Windows Credential Manager (mục Mặc định). Bên dưới cho phép thêm không giới hạn Gemini API key riêng (mã hóa DPAPI).'));
+    }else if(key==='claude'){
+      form.append(create('p','helper','Mỗi tài khoản Claude Code dùng CLAUDE_CONFIG_DIR độc lập (claude.exe). Bấm thêm sẽ mở cửa sổ OAuth Anthropic riêng để đăng nhập.'));
+    }else if(key==='codex'){
+      form.append(create('p','helper','Mỗi tài khoản ChatGPT OAuth dùng CODEX_HOME độc lập, hoặc chọn API Key riêng (mã hóa DPAPI).'));
+    }else if(key==='muse'){
+      form.append(create('p','helper','Mỗi tài khoản Muse Web chạy một cửa sổ WebView2 (muse.ai) với cookie riêng biệt, giữ đăng nhập đồng thời.'));
+    }
+
+    const labelInput=create('input','field');labelInput.id='accNewLabel';labelInput.autocomplete='off';
+    labelInput.placeholder=key==='muse'?'Ví dụ: Muse #2':key==='codex'?'Ví dụ: GPT Plus #2':key==='claude'?'Ví dụ: Claude Pro #2':'Ví dụ: Gemini Key #2';
+    form.append(labelInput);
+
+    let kindSelect=null, urlInput=null, modelInput=null, keyInput=null, apiBox=null;
+    if(key==='codex'){
+      kindSelect=create('select','field');kindSelect.id='accNewKind';
+      kindSelect.append(new Option('ChatGPT OAuth riêng (codex login)','oauth'),new Option('API Key riêng (URL / Key)','api_key'));
+      form.append(kindSelect);
+      apiBox=create('div');apiBox.style.display='none';apiBox.style.gap='8px';
+      urlInput=create('input','field');urlInput.type='url';urlInput.placeholder='https://api.openai.com/v1';urlInput.value='https://api.openai.com/v1';
+      modelInput=create('input','field');modelInput.placeholder='Tên model (tùy chọn với OpenAI)';
+      keyInput=create('input','field');keyInput.type='password';keyInput.autocomplete='off';keyInput.placeholder='Dán API key';
+      apiBox.append(urlInput,modelInput,keyInput);
+      kindSelect.onchange=()=>{apiBox.style.display=kindSelect.value==='api_key'?'grid':'none';};
+      form.append(apiBox);
+    }else if(key==='claude'){
+      modelInput=create('input','field');modelInput.placeholder='Model tùy chọn (ví dụ: sonnet, opus — để trống dùng mặc định CLI)';
+      form.append(modelInput);
+    }else if(key==='gemini'){
+      modelInput=create('input','field');modelInput.placeholder='Model tùy chọn (ví dụ: gemini-2.5-pro — để trống dùng mặc định)';
+      keyInput=create('input','field');keyInput.type='password';keyInput.autocomplete='off';keyInput.placeholder='Dán Gemini API key (AIza…)';
+      form.append(modelInput,keyInput);
+    }
+
+    const addLabel=key==='gemini'?'Lưu Gemini API key':'Thêm & Đăng nhập';
+    const addBtn=btn(addLabel,async()=>{
+      const label=labelInput.value.trim();
+      if(!label){warn('Hãy nhập tên gợi nhớ cho tài khoản.');labelInput.focus();return;}
+      const kind=key==='codex'?kindSelect.value:key==='claude'?'claude_cli':key==='gemini'?'gemini_api_key':'muse_web';
+      const payload={provider:key,label,kind,activate:true};
+      if(modelInput?.value.trim())payload.model=modelInput.value.trim();
+      if(kind==='api_key'){
+        payload.baseUrl=urlInput.value.trim()||'https://api.openai.com/v1';
+        payload.key=keyInput.value.trim();
+      }else if(kind==='gemini_api_key'){
+        payload.key=keyInput.value.trim();
+      }
+      try{
+        const res=await call('account_add',payload);
+        state.accounts=res.accounts;
+        preferences();renderInspector();renderTabs();renderPanel();
+        notify('Đã thêm tài khoản '+label+'.');
+        if(kind==='oauth'||kind==='claude_cli'||kind==='muse_web'){
+          try{const loginRes=await call('account_login',{provider:key,id:res.account.id});notify(loginRes.detail||'Đã mở cửa sổ đăng nhập.');}
+          catch(e){warn(e);}
+        }
+      }catch(e){warn(e);}
+    },'primary','plus');
+    addBtn.id='accAddBtn';
+    form.append(addBtn);
+    panel.append(form);
+  }
+
+  renderTabs();renderPanel();
+}
+$('accountsBtn').onclick=()=>accountsDialog();
+function codexAuthDialog(){
+  if(isBusy())return;
+  dialog('Kết nối Codex',520);
+  const officialUrl='https://api.openai.com/v1';
+  const savedUrl=()=>state.codexAuth?.baseUrl||officialUrl;
+  const savedModel=()=>state.codexAuth?.model||'';
+  const url=create('input','field');url.id='codexApiUrl';url.type='url';url.autocomplete='off';url.spellcheck=false;
+  url.placeholder=officialUrl;url.value=savedUrl();
+  const urlLabel=create('label','provider','URL API');urlLabel.htmlFor=url.id;
+  const model=create('input','field');model.id='codexApiModel';model.autocomplete='off';model.spellcheck=false;
+  model.placeholder='Tên model tại nhà cung cấp';model.value=savedModel();
+  const modelLabel=create('label','provider','Model API');modelLabel.htmlFor=model.id;
+  const field=create('input','field');field.id='codexApiKey';field.type='password';
+  field.autocomplete='off';field.spellcheck=false;field.placeholder='Dán API key của URL này';
+  const label=create('label','provider','API key');label.htmlFor=field.id;
+  const endpoint=()=>url.value.trim().replace(/\/+$/,'')||officialUrl;
+  const changed=()=>endpoint()!==savedUrl()||model.value.trim()!==savedModel();
+  const note=create('p','helper');
+  const status=create('p','codex-api-status');status.id='codexApiStatus';status.setAttribute('role','status');
+  const setStatus=(kind,message)=>{status.dataset.state=kind;status.textContent=message;};
+  const describe=()=>{
+    note.textContent=codexApiActive()&&endpoint()===savedUrl()?'Đã có key cho URL này. Có thể để trống nếu chỉ đổi model.':'Dán key của nhà cung cấp đã nhập. URL mới cần key mới.';
+    chatgpt.hidden=check.hidden=probe.hidden=!codexApiActive();
+    check.disabled=probe.disabled=writing||!codexApiActive()||changed()||!!field.value;
+    url.disabled=model.disabled=field.disabled=chatgpt.disabled=writing;
+    save.disabled=writing||(endpoint()!==officialUrl&&!model.value.trim())||
+      (!field.value.trim()&&(!codexApiActive()||endpoint()!==savedUrl()||!changed()));
+  };
+  async function verify(runModel=false){
+    setStatus('checking',runModel?'Đang gọi /responses…':'Đang đọc /models…');
+    try{const result=await call(runModel?'codex_auth_probe':'codex_auth_check');setStatus(result.state,result.detail);}
+    catch(e){setStatus('unknown',e.message);}
+  }
+  async function update(payload){
+    $('err').hidden=true;writing=true;describe();controls();
+    try{
+      state.codexAuth=await call('codex_auth_config',payload);field.value='';approved.clear();
+      url.value=savedUrl();model.value=savedModel();
+      if(codexApiActive())await verify();
+      else setStatus('changed','Đã xóa API key khỏi Relay. Codex dùng lại phiên ChatGPT trên máy.');
+    }catch(e){warn(e);}
+    finally{writing=false;describe();controls();}
+  }
+  const chatgpt=btn('Quay về ChatGPT',async()=>{
+    if(writing||!await ask('Xóa API key khỏi Relay?','Relay sẽ dùng lại phiên đăng nhập ChatGPT. Key tại nhà cung cấp vẫn giữ nguyên.','Xóa key và chuyển'))return;
+    await update({mode:'chatgpt',removeKey:true});
+  },'secondary');
+  async function testConnection(runModel){
+    writing=true;describe();controls();
+    try{await verify(runModel);}finally{writing=false;describe();controls();}
+  }
+  const check=btn('Đọc danh sách model',async()=>{if(!check.disabled)await testConnection(false);},'secondary','refresh');
+  const probe=btn('Chạy thử model',async()=>{
+    if(probe.disabled||!await ask('Chạy thử model?','Relay gửi một câu thử ngắn đến '+savedUrl()+'/responses qua Codex CLI. Nhà cung cấp có thể tính phí.','Chạy thử')||probe.disabled)return;
+    await testConnection(true);
+  },'secondary');
+  probe.id='codexApiProbe';
+  const save=btn('Lưu và kiểm tra',()=>{
+    if(writing||save.disabled)return;
+    const key=field.value.trim();
+    void update({mode:'api_key',baseUrl:endpoint(),model:model.value.trim(),...(key?{key}:{})});
+  },'primary');
+  save.id='codexAuthSave';
+  for(const input of [url,model,field]){
+    input.oninput=()=>{
+      if(input!==field&&/^sk-/i.test(input.value.trim())){
+        input.value=input===model?savedModel():savedUrl();
+        describe();setStatus('invalid','Dán key vào ô API key.');field.focus();return;
+      }
+      setStatus('','');describe();
+    };
+    input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save.click();}};
+  }
+  editorChanged=()=>!!field.value||changed();
+  content.append(create('p','','Relay mã hóa key trên Windows. Khi kiểm tra hoặc chạy Codex, Relay dùng URL đã chọn. Nhà cung cấp tại URL đó nhận yêu cầu và có thể tính phí.'),urlLabel,url,modelLabel,model,label,field,note,status);
+  actions.append(chatgpt,check,probe,save);describe();url.focus();
+  modal.addEventListener('close',()=>{field.value='';},{once:true});
+}
 const usd=value=>new Intl.NumberFormat('vi-VN',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:6}).format(value);
 async function sparkDialog(){
   if(isBusy())return;
@@ -845,7 +1202,7 @@ function quotaDialog(){
     const block=create('div','quota-block');
     const title=key==='muse_mcp'?'Muse MCP (127.0.0.1:8787)':names[key];
     const head=create('div','provider',title),detail=create('p'),pct=create('strong','end'),meta=create('p','health-meta','Đang tải thống kê…');
-    if(key!=='muse_mcp'){detail.id='detail-'+key;pct.id='pct-'+key;}else{detail.textContent='Cầu nối cục bộ cho Orchestrator.';pct.textContent='MCP';}
+    if(key!=='muse_mcp'){detail.id='detail-'+key;pct.id='pct-'+key;}else{detail.textContent='Cầu nối cục bộ (127.0.0.1:8787) cho Muse Web và Orchestrator.';pct.textContent='Bridge';}
     head.prepend(svg(key==='muse_mcp'?'muse':key));head.append(pct);
     block.append(head);
     if(key!=='muse_mcp'){
@@ -918,6 +1275,7 @@ async function poll(){
       const events=await window.pywebview.api.poll();
       for(const {kind,data} of events){
         if(kind==='quota'){state.quotas=data.quotas;state.models=data.models;meters();refreshDone();}
+        else if(kind==='accounts'){state.accounts=data;preferences();renderInspector();}
         else if(kind==='status'&&!stopping&&$('flowStatus'))$('flowStatus').textContent=data;
         else if(kind==='plan_ready'&&flowRunning){
           board=data.board;stageReady=true;
@@ -925,16 +1283,17 @@ async function poll(){
           if(flowRunning==='pair_run')renderFlow();
         }else if(kind==='plan_error'&&flowRunning){flowIssue=data;}
         else if(kind==='stream')transcript.stream(data);
+        else if(kind==='room_handoff'){pendingHandoff=data;renderHandoffBar();}
         else if(kind==='history'||kind==='done'){
           const cancelled=stopping;
           if(kind==='done'){state.busy=false;stopping=false;}
           history(data);
-          if(kind==='done'){refreshConversations();if(flowRunning)await finishStage(cancelled);}
+          if(kind==='done'){renderHandoffBar();refreshConversations();if(flowRunning)await finishStage(cancelled);}
         }else if(kind==='error'){if(flowRunning)flowIssue=data;notify(data,true);}
       }
     }
   }catch(e){if(!exiting)warn(e);}
-  if(!exiting) setTimeout(poll,state.busy?80:550);
+  if(!exiting) setTimeout(poll,state.busy?50:550);
 }
 window.relayClose=async()=>{
   if(exiting||writing||sending)return;

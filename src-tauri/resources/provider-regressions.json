@@ -1,0 +1,3087 @@
+[
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "conversation_id": "one",
+          "step_index": 0,
+          "tool_name": "command"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "conversation_id": "two",
+          "step_index": 0,
+          "tool_name": "command"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 0
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 0,
+          "conversation_id": "other"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 0,
+          "conversation_id": "two"
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "conversation_id": "one",
+          "step_index": 0,
+          "tool_name": "command"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "conversation_id": "two",
+          "step_index": 0,
+          "tool_name": "command"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 0
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 0,
+          "conversation_id": "other"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 0,
+          "conversation_id": "two"
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 0,
+          "conversation_id": "one"
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "claude",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": 0,
+          "tool_name": "write"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": 0,
+          "tool_name": "write"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": 1,
+          "tool_name": "write"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 1
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "quota exceeded"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "claude",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": 0,
+          "tool_name": "write"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": 0,
+          "tool_name": "write"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": 1,
+          "tool_name": "write"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 1
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "quota exceeded"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "FAILED",
+          "step_index": 0
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "quota exceeded"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": 0,
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "one/PLAN.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": 0,
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "two/PLAN.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 0,
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "two/PLAN.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": 0,
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "one/PLAN.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": 0,
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "two/PLAN.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 0,
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "two/PLAN.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 0,
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "one/PLAN.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": "bad"
+      },
+      {
+        "event": "result"
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.started",
+        "item": "bad"
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "text": "OK"
+        }
+      },
+      {
+        "type": "turn.completed"
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result"
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": null
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "response": [
+            "bad"
+          ]
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "private.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "SPEC.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "private.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "SPEC.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "private.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "PLAN.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "PLAN.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "PLAN.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "SPEC.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "SPEC.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "SPEC.md"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "pyproject.toml"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "pyproject.toml"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "tool_name": "read_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "pyproject.toml"
+            }
+          }
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "response": "Đã phân tích"
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": "HTTP/2 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": "unexpected status 429 Too Many Requests"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": "429 Too Many Requests"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": {
+          "status_code": 429
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": {
+          "httpStatus": "429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": {
+          "code": 429,
+          "message": "Too many requests"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": {
+          "code": "usage_limit_reached"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP/2 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "unexpected status 429 Too Many Requests"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "429 Too Many Requests"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": {
+            "status_code": 429
+          }
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": {
+            "httpStatus": "429"
+          }
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": {
+            "code": 429,
+            "message": "Too many requests"
+          }
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": {
+            "code": "usage_limit_reached"
+          }
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "claude",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "claude",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP/2 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "claude",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "unexpected status 429 Too Many Requests"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "claude",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "429 Too Many Requests"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "claude",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": {
+            "status_code": 429
+          }
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "claude",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": {
+            "httpStatus": "429"
+          }
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "claude",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": {
+            "code": 429,
+            "message": "Too many requests"
+          }
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "claude",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": {
+            "code": "usage_limit_reached"
+          }
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "tool_name": "write"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "tool_name": "write"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "tool_name": "write"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "tool_name": "read"
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "tool_name": "write"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "tool_name": "write"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "tool_name": "write"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "tool_name": "read"
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "tool_name": "write"
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "tool_name": "write_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "a.txt"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "tool_name": "write_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "a.txt"
+            }
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "tool_name": "write_file",
+          "tool_info": {
+            "parameters": {
+              "Path": "a.txt"
+            }
+          }
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": "429 tokens remaining"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": "error at line 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": "HTTP 4290"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": "tool failed with HTTP 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": "MCP reported status 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429 billing cap"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429 blocked by policy"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": "authentication required, quota exceeded"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": "quota exceeded: account suspended"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": {
+          "code": 429,
+          "type": "permission_denied"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": {
+          "status": 429,
+          "code": "account_restricted"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": {
+          "status": 429,
+          "source": "tool"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": {
+          "code": 429,
+          "error": {
+            "type": "billing_hard_limit_reached"
+          }
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "turn.failed",
+        "error": {
+          "message": "failed",
+          "output": "HTTP 429",
+          "response": "quota exceeded"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "429 tokens remaining"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "error at line 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 4290"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "tool failed with HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "MCP reported status 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429 billing cap"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429 blocked by policy"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "authentication required, quota exceeded"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "quota exceeded: account suspended"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": {
+            "code": 429,
+            "type": "permission_denied"
+          }
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": {
+            "status": 429,
+            "code": "account_restricted"
+          }
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": {
+            "status": 429,
+            "source": "tool"
+          }
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": {
+            "code": 429,
+            "error": {
+              "type": "billing_hard_limit_reached"
+            }
+          }
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": {
+            "message": "failed",
+            "output": "HTTP 429",
+            "response": "quota exceeded"
+          }
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "claude",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": 4,
+          "tool_name": "write_file",
+          "tool_call_id": "a"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": 4,
+          "tool_name": "write_file",
+          "tool_call_id": "b"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 4,
+          "tool_call_id": "b"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 4,
+          "tool_call_id": "b"
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "claude",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": 4,
+          "tool_name": "write_file",
+          "tool_call_id": "a"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": 4,
+          "tool_name": "write_file",
+          "tool_call_id": "b"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 4,
+          "tool_call_id": "b"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "step_index": 4,
+          "tool_call_id": "b"
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "CANCELLED",
+          "tool_call_id": "a"
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "msg",
+          "text": "HTTP 429 quota exceeded"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "command_execution",
+          "id": "cmd",
+          "aggregated_output": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "HTTP 429",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "msg",
+          "text": "HTTP 429 quota exceeded"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "command_execution",
+          "id": "cmd",
+          "aggregated_output": "HTTP 429"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "unknown"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "quota exceeded",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "FAILED",
+          "step_index": 0,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "response": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": 0,
+          "conversation_id": "test",
+          "tool_name": "read_file"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "RUNNING",
+          "step_index": "0",
+          "tool_info": {
+            "tool_call_id": "call-a"
+          }
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "state": "DONE",
+          "tool_call_id": "call-a"
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "error",
+        "message": "HTTP 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "error",
+        "message": "HTTP 429"
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "error",
+        "message": "HTTP 429"
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "msg",
+          "text": "Done"
+        }
+      },
+      {
+        "type": "turn.completed"
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "error",
+        "message": "HTTP 429"
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "msg",
+          "text": "Done"
+        }
+      },
+      {
+        "type": "turn.completed"
+      },
+      {
+        "type": "turn.failed",
+        "error": "403 forbidden"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.started",
+        "item": {
+          "type": "command_execution",
+          "id": "a"
+        }
+      },
+      {
+        "type": "item.started",
+        "item": {
+          "type": "command_execution",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "command_execution",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "a",
+          "text": "Working"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.started",
+        "item": {
+          "type": "command_execution",
+          "id": "a"
+        }
+      },
+      {
+        "type": "item.started",
+        "item": {
+          "type": "command_execution",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "command_execution",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "a",
+          "text": "Working"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "command_execution",
+          "id": "a",
+          "status": "failed"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.started",
+        "item": {
+          "type": "file_change",
+          "id": "a"
+        }
+      },
+      {
+        "type": "item.started",
+        "item": {
+          "type": "file_change",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "file_change",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "a",
+          "text": "Working"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.started",
+        "item": {
+          "type": "file_change",
+          "id": "a"
+        }
+      },
+      {
+        "type": "item.started",
+        "item": {
+          "type": "file_change",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "file_change",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "a",
+          "text": "Working"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "file_change",
+          "id": "a",
+          "status": "failed"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.started",
+        "item": {
+          "type": "mcp_tool_call",
+          "id": "a"
+        }
+      },
+      {
+        "type": "item.started",
+        "item": {
+          "type": "mcp_tool_call",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "mcp_tool_call",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "a",
+          "text": "Working"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.started",
+        "item": {
+          "type": "mcp_tool_call",
+          "id": "a"
+        }
+      },
+      {
+        "type": "item.started",
+        "item": {
+          "type": "mcp_tool_call",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "mcp_tool_call",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "a",
+          "text": "Working"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "mcp_tool_call",
+          "id": "a",
+          "status": "failed"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.started",
+        "item": {
+          "type": "web_search",
+          "id": "a"
+        }
+      },
+      {
+        "type": "item.started",
+        "item": {
+          "type": "web_search",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "web_search",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "a",
+          "text": "Working"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.started",
+        "item": {
+          "type": "web_search",
+          "id": "a"
+        }
+      },
+      {
+        "type": "item.started",
+        "item": {
+          "type": "web_search",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "web_search",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "a",
+          "text": "Working"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "web_search",
+          "id": "a",
+          "status": "failed"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.started",
+        "item": {
+          "type": "collab_tool_call",
+          "id": "a"
+        }
+      },
+      {
+        "type": "item.started",
+        "item": {
+          "type": "collab_tool_call",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "collab_tool_call",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "a",
+          "text": "Working"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.started",
+        "item": {
+          "type": "collab_tool_call",
+          "id": "a"
+        }
+      },
+      {
+        "type": "item.started",
+        "item": {
+          "type": "collab_tool_call",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "collab_tool_call",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "a",
+          "text": "Working"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "collab_tool_call",
+          "id": "a",
+          "status": "failed"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.started",
+        "item": {
+          "type": "custom_tool_call",
+          "id": "a"
+        }
+      },
+      {
+        "type": "item.started",
+        "item": {
+          "type": "custom_tool_call",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "custom_tool_call",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "a",
+          "text": "Working"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.started",
+        "item": {
+          "type": "custom_tool_call",
+          "id": "a"
+        }
+      },
+      {
+        "type": "item.started",
+        "item": {
+          "type": "custom_tool_call",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "custom_tool_call",
+          "id": "b"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "id": "a",
+          "text": "Working"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "custom_tool_call",
+          "id": "a",
+          "status": "failed"
+        }
+      },
+      {
+        "type": "turn.failed",
+        "error": "HTTP 429"
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "gemini",
+    "planning": true,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "step_index": 0,
+          "tool_name": "read_file",
+          "state": "RUNNING"
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "structured_output": {
+            "tasks": [
+              {
+                "title": "Kiểm tra",
+                "instructions": "Đọc tệp",
+                "acceptance": "Đã xác minh"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": true,
+    "events": [
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "step_index": 0,
+          "tool_name": "read_file",
+          "state": "RUNNING"
+        }
+      },
+      {
+        "event": "step_update",
+        "step_update": {
+          "step_type": "tool",
+          "step_index": 0,
+          "tool_name": "read_file",
+          "state": "DONE"
+        }
+      },
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "structured_output": {
+            "tasks": [
+              {
+                "title": "Kiểm tra",
+                "instructions": "Đọc tệp",
+                "acceptance": "Đã xác minh"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.started",
+        "item": {
+          "type": "command_execution",
+          "id": "a"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "text": "done"
+        }
+      },
+      {
+        "type": "turn.completed"
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "error"
+  },
+  {
+    "key": "gemini",
+    "planning": true,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "ERROR",
+          "error": "HTTP 429"
+        }
+      }
+    ],
+    "exit": 1,
+    "diagnostics": "",
+    "expected": "quota"
+  },
+  {
+    "key": "gemini",
+    "planning": true,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "structured_output": {
+            "tasks": [
+              {
+                "title": "Kiểm tra",
+                "instructions": "Đọc tệp",
+                "acceptance": "Đã xác minh"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "gemini",
+    "planning": true,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "structured_output": {
+            "tasks": [
+              {
+                "title": "Kiểm tra",
+                "instructions": "Đọc tệp",
+                "acceptance": "Đã xác minh"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "response": "## Nhận xét\n\n- Cần kiểm tra lại kết quả của Muse."
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "response": "## Nhận xét\n\n- Cần kiểm tra lại kết quả của Muse."
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "gemini",
+    "planning": true,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "response": {
+            "tasks": [
+              {
+                "title": "Kiểm tra",
+                "instructions": "Đọc tệp",
+                "acceptance": "Đã xác minh"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "gemini",
+    "planning": true,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "response": "summary",
+          "structured_output": {
+            "tasks": [
+              {
+                "title": "Kiểm tra",
+                "instructions": "Đọc tệp",
+                "acceptance": "Đã xác minh"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "gemini",
+    "planning": true,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "response": {
+            "tasks": [
+              {
+                "title": "Kiểm tra",
+                "instructions": "Đọc tệp",
+                "acceptance": "Đã xác minh"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "gemini",
+    "planning": true,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "response": "  # Bước một\nĐọc nội dung.\n"
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "response": "OK"
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "claude",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "response": "OK"
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "text": "OK"
+        }
+      },
+      {
+        "type": "turn.completed"
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.completed",
+        "item": {
+          "id": "item_0",
+          "type": "error",
+          "severity": "warning",
+          "message": "Under-development features enabled: skip_host_skill_discovery"
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "id": "item_1",
+          "type": "error",
+          "severity": "warning",
+          "message": "Code Mode is unavailable because code-mode host is disabled."
+        }
+      },
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "text": "OK"
+        }
+      },
+      {
+        "type": "turn.completed"
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "text": "OK"
+        }
+      },
+      {
+        "type": "turn.completed"
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "response": "OK"
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "claude",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "response": "OK"
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "codex",
+    "planning": false,
+    "events": [
+      {
+        "type": "item.completed",
+        "item": {
+          "type": "agent_message",
+          "text": "OK"
+        }
+      },
+      {
+        "type": "turn.completed"
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "gemini",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "response": "OK"
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  },
+  {
+    "key": "claude",
+    "planning": false,
+    "events": [
+      {
+        "event": "result",
+        "result": {
+          "status": "SUCCESS",
+          "response": "OK"
+        }
+      }
+    ],
+    "exit": 0,
+    "diagnostics": "",
+    "expected": "ok"
+  }
+]
