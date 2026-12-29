@@ -106,7 +106,7 @@
         if (system) row.append(glyph('info', 16));
       } else {
         const head = el('div', 'rt-head');
-        const key = label === 'Muse Spark' ? 'spark' : label.toLowerCase();
+        const key = label === 'Muse Spark' ? 'spark' : (label === 'Muse' || label === 'Muse Web') ? 'muse' : label.toLowerCase();
         head.append(glyph(['codex','gemini','claude','muse','spark'].includes(key) ? key : 'route', 18),
           el('span', '', label), live ? el('span', 'rt-live', 'Đang trả lời…') : stamp);
         row.append(head);

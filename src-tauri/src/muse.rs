@@ -126,8 +126,38 @@ pub enum Health {
     Unknown,
 }
 
+pub fn health_for_profile(
+    label: &str,
+    profile_dir: &std::path::Path,
+    title_suffix: &str,
+    cancel: Arc<AtomicBool>,
+    timeout: u64,
+) -> R<Health> {
+    if crate::muse_bridge::window_open_for(label) {
+        return crate::muse_bridge::health_for(label, profile_dir, title_suffix, cancel, false);
+    }
+    if label == crate::muse_bridge::WINDOW_LABEL {
+        match bridge(None, cancel, timeout) {
+            Ok(v) => return Ok(parse_health(&v)),
+            Err(_) if crate::muse_bridge::available() => return Ok(Health::BrowserClosed),
+            Err(e) => return Err(e),
+        }
+    }
+    if crate::muse_bridge::available() {
+        return Ok(Health::BrowserClosed);
+    }
+    Err("Cửa sổ Muse Web chưa mở.".into())
+}
+
 pub fn health(cancel: Arc<AtomicBool>, timeout: u64) -> R<Health> {
-    Ok(parse_health(&bridge(None, cancel, timeout)?))
+    if crate::muse_bridge::window_open() {
+        return crate::muse_bridge::health(cancel, false);
+    }
+    match bridge(None, cancel, timeout) {
+        Ok(v) => Ok(parse_health(&v)),
+        Err(_) if crate::muse_bridge::available() => Ok(Health::BrowserClosed),
+        Err(e) => Err(e),
+    }
 }
 
 fn parse_health(v: &Value) -> Health {
@@ -153,26 +183,158 @@ fn parse_health(v: &Value) -> Health {
     Health::Ready
 }
 
-pub fn status(cancel: Arc<AtomicBool>) -> R<Value> {
-    match health(cancel, 20)? {
-        Health::Ready => Ok(json!({"model":MODEL,"endpoint":"http://127.0.0.1:8787/v1"})),
-        Health::Unsupported => Err("Dịch vụ cục bộ không báo hỗ trợ Muse Spark 1.3.".into()),
-        Health::BrowserClosed => Err("Trình duyệt Muse Bridge chưa mở.".into()),
-        Health::LoginRequired | Health::Unknown => {
-            Err("Hãy đăng nhập Muse trong trình duyệt riêng của Muse Bridge.".into())
+pub fn status_for_profile(
+    label: &str,
+    profile_dir: &std::path::Path,
+    title_suffix: &str,
+    cancel: Arc<AtomicBool>,
+) -> R<Value> {
+    match health_for_profile(label, profile_dir, title_suffix, cancel, 20)? {
+        Health::Ready => {
+            let endpoint = if crate::muse_bridge::window_open_for(label) {
+                "https://muse.ai/ (tích hợp)"
+            } else {
+                "http://127.0.0.1:8787/v1"
+            };
+            Ok(json!({"model":MODEL,"endpoint":endpoint}))
         }
-        Health::ComposerUnavailable => Err("Ô nhập chat Muse chưa sẵn sàng.".into()),
+        Health::Unsupported => Err("Dịch vụ cục bộ không báo hỗ trợ Muse Spark 1.3.".into()),
+        Health::BrowserClosed => Err(
+            "Cửa sổ Muse Web chưa mở. Bấm 'Đăng nhập Muse' ở cột Điều phối hoặc mục Tài khoản để mở https://muse.ai/ và đăng nhập."
+                .into(),
+        ),
+        Health::LoginRequired | Health::Unknown => Err(
+            "Hãy đăng nhập Muse trong cửa sổ Muse Web (https://muse.ai/) rồi kiểm tra lại.".into(),
+        ),
+        Health::ComposerUnavailable => Err(
+            "Ô nhập chat Muse Web chưa sẵn sàng. Kiểm tra cửa sổ Muse Web rồi thử lại.".into(),
+        ),
     }
 }
-pub fn send(text: &str, cancel: Arc<AtomicBool>) -> R<String> {
+pub fn status(cancel: Arc<AtomicBool>) -> R<Value> {
+    match health(cancel, 20)? {
+        Health::Ready => {
+            let endpoint = if crate::muse_bridge::window_open() {
+                "https://muse.ai/ (tích hợp)"
+            } else {
+                "http://127.0.0.1:8787/v1"
+            };
+            Ok(json!({"model":MODEL,"endpoint":endpoint}))
+        }
+        Health::Unsupported => Err("Dịch vụ cục bộ không báo hỗ trợ Muse Spark 1.3.".into()),
+        Health::BrowserClosed => Err(
+            "Cửa sổ Muse Web chưa mở. Bấm 'Đăng nhập Muse' ở cột Điều phối để mở https://muse.ai/ và đăng nhập."
+                .into(),
+        ),
+        Health::LoginRequired | Health::Unknown => Err(
+            "Hãy đăng nhập Muse trong cửa sổ Muse Web (https://muse.ai/) rồi kiểm tra lại.".into(),
+        ),
+        Health::ComposerUnavailable => Err(
+            "Ô nhập chat Muse Web chưa sẵn sàng. Kiểm tra cửa sổ Muse Web rồi thử lại.".into(),
+        ),
+    }
+}
+pub fn send_stream_for_profile(
+    label: &str,
+    profile_dir: &std::path::Path,
+    title_suffix: &str,
+    text: &str,
+    cancel: Arc<AtomicBool>,
+    on_chunk: Option<&dyn Fn(&str)>,
+) -> R<String> {
     required(&json!({"text":text}), "text", 50000)?;
+    if crate::muse_bridge::window_open_for(label) {
+        return crate::muse_bridge::send_for(
+            label,
+            profile_dir,
+            title_suffix,
+            text,
+            cancel,
+            on_chunk,
+        );
+    }
+    if label == crate::muse_bridge::WINDOW_LABEL {
+        if let Ok(v) = bridge(None, cancel.clone(), 2) {
+            if parse_health(&v) == Health::Ready {
+                let res = bridge(
+                    Some(
+                        json!({"model":MODEL,"stream":false,"messages":[{"role":"user","content":text}]}),
+                    ),
+                    cancel,
+                    250,
+                )?;
+                let reply = answer(&res)?;
+                if let Some(cb) = on_chunk {
+                    cb(&reply);
+                }
+                return Ok(reply);
+            }
+        }
+    }
+    if crate::muse_bridge::available() {
+        return crate::muse_bridge::send_for(
+            label,
+            profile_dir,
+            title_suffix,
+            text,
+            cancel,
+            on_chunk,
+        );
+    }
+    status_for_profile(label, profile_dir, title_suffix, cancel.clone())?;
+    let v = bridge(
+        Some(json!({"model":MODEL,"stream":false,"messages":[{"role":"user","content":text}]})),
+        cancel,
+        250,
+    )?;
+    let reply = answer(&v)?;
+    if let Some(cb) = on_chunk {
+        cb(&reply);
+    }
+    Ok(reply)
+}
+pub fn send_stream(
+    text: &str,
+    cancel: Arc<AtomicBool>,
+    on_chunk: Option<&dyn Fn(&str)>,
+) -> R<String> {
+    required(&json!({"text":text}), "text", 50000)?;
+    if crate::muse_bridge::window_open() {
+        return crate::muse_bridge::send(text, cancel, on_chunk);
+    }
+    if let Ok(v) = bridge(None, cancel.clone(), 2) {
+        if parse_health(&v) == Health::Ready {
+            let res = bridge(
+                Some(
+                    json!({"model":MODEL,"stream":false,"messages":[{"role":"user","content":text}]}),
+                ),
+                cancel,
+                250,
+            )?;
+            let reply = answer(&res)?;
+            if let Some(cb) = on_chunk {
+                cb(&reply);
+            }
+            return Ok(reply);
+        }
+    }
+    if crate::muse_bridge::available() {
+        return crate::muse_bridge::send(text, cancel, on_chunk);
+    }
     status(cancel.clone())?;
     let v = bridge(
         Some(json!({"model":MODEL,"stream":false,"messages":[{"role":"user","content":text}]})),
         cancel,
         250,
     )?;
-    answer(&v)
+    let reply = answer(&v)?;
+    if let Some(cb) = on_chunk {
+        cb(&reply);
+    }
+    Ok(reply)
+}
+pub fn send(text: &str, cancel: Arc<AtomicBool>) -> R<String> {
+    send_stream(text, cancel, None)
 }
 pub fn answer(v: &Value) -> R<String> {
     let choice = &v["choices"][0];

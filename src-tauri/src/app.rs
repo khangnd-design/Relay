@@ -1,7 +1,8 @@
 use crate::{
-    diagnostics, git, muse,
+    accounts::{self, AccountStore},
+    codex_auth, diagnostics, git, muse,
     providers::{self, Emit, Execution, ModelResult},
-    skills,
+    room, skills,
     spark::Spark,
     storage::Store,
     util::{self, err, required, text, R},
@@ -28,6 +29,8 @@ struct Runtime {
     models: Value,
     theme: String,
     lead: bool,
+    room: room::RoomConfig,
+    accounts: AccountStore,
     modes: HashMap<(String, String), String>,
     convs: HashMap<String, String>,
     cooldowns: HashMap<String, i64>,
@@ -36,7 +39,7 @@ struct Runtime {
 pub struct App {
     pub store: Store,
     pub fixture: bool,
-    pub exiting: AtomicBool,
+    pub exiting: Arc<AtomicBool>,
     pub busy: AtomicBool,
     cancel: Arc<AtomicBool>,
     runtime: Mutex<Runtime>,
@@ -44,6 +47,7 @@ pub struct App {
     events: Mutex<VecDeque<Value>>,
     worker: Mutex<Option<thread::JoinHandle<()>>>,
     refreshing: AtomicBool,
+    last_refresh: Mutex<Option<Instant>>,
     diagnostic_check: Mutex<()>,
     online: bool,
     spark: Spark,
@@ -59,7 +63,25 @@ impl App {
                 .map_err(err)
                 .and_then(|s| serde_json::from_str::<Value>(&s).map_err(err))
             {
-                Ok(v) => {
+                Ok(mut v) => {
+                    if v["codex"]
+                        .as_str()
+                        .is_some_and(crate::util::looks_like_api_key)
+                    {
+                        v["codex"] = json!("");
+                        warning = Some(
+                            if crate::util::atomic_write(
+                                &base.join("settings.json"),
+                                v.to_string().as_bytes(),
+                            )
+                            .is_ok()
+                            {
+                                "Đã xóa API key khỏi ô model. Mở Kết nối Codex để nhập URL, model và key mới."
+                            } else {
+                                "Đã ẩn API key trong ô model. Không ghi được settings.json. Hãy lưu lại cài đặt."
+                            },
+                        );
+                    }
                     if let Some(o) = v.as_object() {
                         for (k, v) in o {
                             cfg[k] = v.clone();
@@ -85,6 +107,9 @@ impl App {
             }
             telemetry[k] = json!({"calls":0,"ok":0,"errors":0,"quotaHits":0,"streak":0,"totalMs":0,"lastMs":0,"lastError":""});
         }
+        if codex_auth::active(&base) {
+            quotas["codex"] = codex_api_quota();
+        }
         let rt = Runtime {
             path: String::new(),
             conv: store.latest("")?,
@@ -102,6 +127,8 @@ impl App {
             },
             lead: fs::read_to_string(base.join("lead_worker.txt"))
                 .is_ok_and(|s| ["1", "true"].contains(&s.trim())),
+            room: room::RoomConfig::load(&base),
+            accounts: AccountStore::load(&base),
             modes: HashMap::new(),
             convs: HashMap::new(),
             cooldowns: HashMap::new(),
@@ -110,7 +137,7 @@ impl App {
         let app = Arc::new(Self {
             store,
             fixture,
-            exiting: AtomicBool::new(false),
+            exiting: Arc::new(AtomicBool::new(false)),
             busy: AtomicBool::new(false),
             cancel: Arc::new(AtomicBool::new(false)),
             runtime: Mutex::new(rt),
@@ -118,6 +145,7 @@ impl App {
             events: Mutex::new(VecDeque::new()),
             worker: Mutex::new(None),
             refreshing: AtomicBool::new(false),
+            last_refresh: Mutex::new(None),
             diagnostic_check: Mutex::new(()),
             online,
             spark,
@@ -156,7 +184,7 @@ impl App {
     pub fn state(&self) -> R<Value> {
         let r = self.rt();
         Ok(
-            json!({"path":r.path,"projects":self.store.projects()?,"messages":self.store.history(&r.path,&r.conv)?,"notes":self.store.notes(&r.path)?,"settings":r.cfg,"models":r.models,"quotas":r.quotas,"busy":self.busy.load(Ordering::SeqCst),"theme":r.theme,"readOnly":Self::mode(&r)=="readonly","leadWorker":r.lead,"autoSkills":true,"conversation":r.conv,"conversations":self.store.conversations(&r.path)?,"execMode":Self::mode(&r),"hasGit":git::is_repo(&r.path)}),
+            json!({"path":r.path,"projects":self.store.projects()?,"messages":self.store.history(&r.path,&r.conv)?,"notes":self.store.notes(&r.path)?,"settings":r.cfg,"models":r.models,"quotas":r.quotas,"busy":self.busy.load(Ordering::SeqCst),"theme":r.theme,"readOnly":Self::mode(&r)=="readonly","leadWorker":r.lead,"room":r.room.to_json(),"accounts":r.accounts.to_public_json(&self.store.base),"autoSkills":true,"conversation":r.conv,"conversations":self.store.conversations(&r.path)?,"execMode":Self::mode(&r),"hasGit":git::is_repo(&r.path),"codexAuth":codex_auth::status(&self.store.base)}),
         )
     }
     pub fn event(&self, kind: &str, data: Value) {
@@ -228,18 +256,58 @@ impl App {
         self.state()
     }
     pub fn refresh(self: &Arc<Self>) {
-        if !self.online || self.fixture || self.refreshing.swap(true, Ordering::SeqCst) {
+        self.refresh_inner(false);
+    }
+    pub fn refresh_force(self: &Arc<Self>) {
+        self.refresh_inner(true);
+    }
+    fn refresh_inner(self: &Arc<Self>, force: bool) {
+        if !self.online || self.fixture {
             return;
         }
+        if !force {
+            let recent = self
+                .last_refresh
+                .lock()
+                .unwrap_or_else(|p| p.into_inner())
+                .is_some_and(|t| t.elapsed() < Duration::from_secs(60));
+            if recent {
+                return;
+            }
+        }
+        if self.refreshing.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        *self.last_refresh.lock().unwrap_or_else(|p| p.into_inner()) = Some(Instant::now());
         let app = self.clone();
         thread::spawn(move || {
+            let (api, codex_home) = {
+                let r = app.rt();
+                let acc = r.accounts.active_account("codex");
+                match acc.kind.as_str() {
+                    "api_key" => (true, None),
+                    "oauth" => (
+                        false,
+                        Some(r.accounts.profile_dir(&app.store.base, "codex", &acc.id)),
+                    ),
+                    _ => (codex_auth::active(&app.store.base), None),
+                }
+            };
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                providers::read_quotas(&app.store.base)
+                providers::read_quotas(&app.store.base, !api, codex_home.as_deref())
             }));
             if let Ok((q, m)) = result {
                 let mut r = app.runtime.lock().unwrap();
+                let still_api = {
+                    let acc = r.accounts.active_account("codex");
+                    acc.kind == "api_key"
+                        || (acc.kind == "default" && codex_auth::active(&app.store.base))
+                };
                 if let Some(o) = q.as_object() {
                     for (k, v) in o {
+                        if k == "codex" && (api || still_api) {
+                            continue;
+                        }
                         if r.cooldowns.get(k).copied().unwrap_or(0)
                             <= chrono::Utc::now().timestamp()
                         {
@@ -446,6 +514,51 @@ impl App {
                 .map_err(|_| "Đang kiểm tra kết nối. Hãy thử lại sau khi kiểm tra xong.")?;
             return Ok(diagnostics::read(&self.store.base, self.fixture));
         }
+        if matches!(
+            action,
+            "codex_auth_check" | "codex_auth_probe" | "account_check"
+        ) {
+            let _check = self
+                .diagnostic_check
+                .try_lock()
+                .map_err(|_| "Đang kiểm tra kết nối. Hãy thử lại sau.")?;
+            if action == "account_check" {
+                let provider = required(p, "provider", 20)?;
+                let id = required(p, "id", 40)?;
+                let r = self.rt();
+                let acc = r.accounts.get_account(provider, id)?;
+                let dir = r.accounts.profile_dir(&self.store.base, provider, &acc.id);
+                return Ok(match (provider, acc.kind.as_str()) {
+                    ("codex", "default") => diagnostics::codex(&self.store.base, self.fixture),
+                    ("codex", "api_key") => diagnostics::codex(&dir, self.fixture),
+                    ("codex", "oauth") => diagnostics::codex_oauth_profile(&dir, self.fixture),
+                    ("claude", "claude_cli") => diagnostics::claude_cli_profile(&dir, self.fixture),
+                    ("claude", _) => {
+                        diagnostics::antigravity_status(&self.store.base, self.fixture)
+                    }
+                    ("gemini", "gemini_api_key") => {
+                        diagnostics::gemini_api_profile(&dir, self.fixture)
+                    }
+                    ("gemini", _) => {
+                        diagnostics::antigravity_status(&self.store.base, self.fixture)
+                    }
+                    ("muse", _) => {
+                        let win_label = AccountStore::muse_window_label(&acc.id);
+                        diagnostics::muse_profile_status(&win_label, &dir, &acc.label, self.fixture)
+                    }
+                    _ => json!({"id":provider,"state":"unknown","detail":"Chưa hỗ trợ kiểm tra."}),
+                });
+            }
+            return Ok(if action == "codex_auth_probe" {
+                diagnostics::probe_codex_api(
+                    &self.store.base,
+                    self.fixture,
+                    text(&self.rt().cfg, "codex"),
+                )
+            } else {
+                diagnostics::codex(&self.store.base, self.fixture)
+            });
+        }
         let _operation = self
             .operation
             .lock()
@@ -461,6 +574,8 @@ impl App {
             "recipes",
             "telemetry",
             "spark_status",
+            "codex_auth_status",
+            "accounts_status",
             "project_state",
             "muse_preview",
             "copy",
@@ -476,6 +591,7 @@ impl App {
         if [
             "send",
             "retry",
+            "room_continue",
             "muse_save",
             "muse_preview",
             "compact",
@@ -622,6 +738,38 @@ impl App {
                 self.runtime.lock().unwrap().lead = enabled;
                 Ok(json!(enabled))
             }
+            "room_config" => {
+                let mut cur = r.room.to_json();
+                if let Some(o) = p.as_object() {
+                    for (k, v) in o {
+                        cur[k] = v.clone();
+                    }
+                }
+                let next = room::RoomConfig::from_json(&cur)?;
+                next.save(&self.store.base)?;
+                self.runtime.lock().unwrap().room = next.clone();
+                Ok(next.to_json())
+            }
+            "room_continue" => {
+                let items = p["targets"]
+                    .as_array()
+                    .ok_or("Danh sách chuyển tiếp không hợp lệ.")?;
+                let mut queue = Vec::new();
+                for item in items.iter().take(3) {
+                    let key = required(item, "key", 20)?;
+                    if !room::ALL_MEMBERS.contains(&key) {
+                        return Err("Model chuyển tiếp không hợp lệ.".into());
+                    }
+                    let from = item["from"].as_str().unwrap_or("").trim().to_string();
+                    let note = item["note"].as_str().unwrap_or("").trim().to_string();
+                    queue.push((key.to_string(), from, note));
+                }
+                if queue.is_empty() {
+                    return Err("Không có model để chuyển tiếp.".into());
+                }
+                self.launch(move |app| app.room_run_queue(queue, false, true))?;
+                self.store.history(path, &r.conv)
+            }
             "auto_skills" => Ok(json!(true)),
             "conversations" => self.store.conversations(path),
             "new_conversation" | "select_conversation" | "delete_conversation" => {
@@ -723,7 +871,7 @@ impl App {
                 self.store.history(path, &r.conv)
             }
             "refresh" => {
-                self.refresh();
+                self.refresh_force();
                 Ok(Value::Null)
             }
             "telemetry" => Ok(self.telemetry()),
@@ -757,6 +905,118 @@ impl App {
             "delete_recipe" => self.store.delete_recipe(required(p, "id", 100)?),
             "spark_status" => self.spark.status(),
             "spark_config" => self.spark.configure(p),
+            "codex_auth_status" => Ok(codex_auth::status(&self.store.base)),
+            "accounts_status" => Ok(r.accounts.to_public_json(&self.store.base)),
+            "account_add" => {
+                let mut rt = self.runtime.lock().unwrap();
+                let acc = rt.accounts.add(&self.store.base, p)?;
+                let snapshot = rt.accounts.to_public_json(&self.store.base);
+                drop(rt);
+                self.event("accounts", snapshot.clone());
+                self.refresh();
+                Ok(json!({"account": acc, "accounts": snapshot}))
+            }
+            "account_select" => {
+                let provider = required(p, "provider", 20)?;
+                let id = required(p, "id", 40)?;
+                let mut rt = self.runtime.lock().unwrap();
+                rt.accounts.select(&self.store.base, provider, id)?;
+                rt.cooldowns.remove(provider);
+                if provider == "codex" {
+                    let acc = rt.accounts.active_account("codex");
+                    rt.quotas["codex"] = if acc.kind == "api_key"
+                        || (acc.kind == "default" && codex_auth::active(&self.store.base))
+                    {
+                        codex_api_quota()
+                    } else {
+                        json!({"percent":null,"detail":"Chưa đọc hạn mức ChatGPT."})
+                    };
+                    self.event("quota", json!({"quotas":rt.quotas,"models":rt.models}));
+                }
+                let snapshot = rt.accounts.to_public_json(&self.store.base);
+                drop(rt);
+                self.event("accounts", snapshot.clone());
+                self.refresh_force();
+                Ok(snapshot)
+            }
+            "account_remove" => {
+                let provider = required(p, "provider", 20)?;
+                let id = required(p, "id", 40)?;
+                if provider == "muse" && id != "default" {
+                    crate::muse_bridge::close_window_for(&AccountStore::muse_window_label(id));
+                }
+                let mut rt = self.runtime.lock().unwrap();
+                rt.accounts.remove(&self.store.base, provider, id)?;
+                rt.cooldowns.remove(provider);
+                let snapshot = rt.accounts.to_public_json(&self.store.base);
+                drop(rt);
+                self.event("accounts", snapshot.clone());
+                Ok(snapshot)
+            }
+            "account_auto_rotate" => {
+                let enabled = p["enabled"].as_bool().ok_or("Trạng thái không hợp lệ.")?;
+                let mut rt = self.runtime.lock().unwrap();
+                rt.accounts.set_auto_rotate(&self.store.base, enabled)?;
+                let snapshot = rt.accounts.to_public_json(&self.store.base);
+                drop(rt);
+                self.event("accounts", snapshot.clone());
+                Ok(snapshot)
+            }
+            "account_login" => {
+                let provider = required(p, "provider", 20)?;
+                let id = required(p, "id", 40)?;
+                let acc = r.accounts.get_account(provider, id)?;
+                let dir = r.accounts.profile_dir(&self.store.base, provider, &acc.id);
+                if self.fixture {
+                    return Ok(json!({"started":true,"detail":"Fixture login started."}));
+                }
+                match (provider, acc.kind.as_str()) {
+                    ("muse", _) => {
+                        let win_label = AccountStore::muse_window_label(&acc.id);
+                        crate::muse_bridge::open_login_window_for(&win_label, &dir, &acc.label)?;
+                        Ok(json!({"started":true,"detail":format!("Đã mở cửa sổ Muse Web cho {}. Đăng nhập xong hãy bấm Kiểm tra.", acc.label)}))
+                    }
+                    ("codex", "oauth") => {
+                        let exe = providers::find_cli("codex")?;
+                        fs::create_dir_all(&dir).map_err(err)?;
+                        spawn_interactive_login(&exe, &["login"], Some(("CODEX_HOME", &dir)), &dir)?;
+                        Ok(json!({"started":true,"detail":format!("Đã mở cửa sổ đăng nhập ChatGPT cho {}. Hoàn tất trên trình duyệt rồi bấm Kiểm tra.", acc.label)}))
+                    }
+                    ("codex", "default") => {
+                        let exe = providers::find_cli("codex")?;
+                        spawn_interactive_login(&exe, &["login"], None, &self.store.base)?;
+                        Ok(json!({"started":true,"detail":"Đã mở cửa sổ codex login cho tài khoản mặc định."}))
+                    }
+                    ("claude", "claude_cli") => {
+                        let exe = providers::find_claude_cli()?;
+                        fs::create_dir_all(&dir).map_err(err)?;
+                        spawn_interactive_login(
+                            &exe,
+                            &["auth", "login"],
+                            Some(("CLAUDE_CONFIG_DIR", &dir)),
+                            &dir,
+                        )?;
+                        Ok(json!({"started":true,"detail":format!("Đã mở cửa sổ đăng nhập Claude Code cho {}. Hoàn tất trên trình duyệt rồi bấm Kiểm tra.", acc.label)}))
+                    }
+                    ("gemini", "default") | ("claude", "default") => Err(
+                        "Tài khoản Antigravity OAuth lưu trong Windows Credential Manager (chỉ 1 acc Google OAuth cùng lúc). Để đổi acc Antigravity, mở terminal chạy agy và gõ /logout rồi đăng nhập lại; hoặc thêm tài khoản API Key / Claude Code OAuth ở bên dưới."
+                            .into(),
+                    ),
+                    _ => Err("Tài khoản dạng API key không cần đăng nhập trình duyệt. Hãy bấm Kiểm tra.".into()),
+                }
+            }
+            "codex_auth_config" => {
+                let mut r = self.runtime.lock().unwrap();
+                let status = codex_auth::configure(&self.store.base, p)?;
+                r.cooldowns.remove("codex");
+                r.quotas["codex"] = if status["mode"] == "api_key" {
+                    codex_api_quota()
+                } else {
+                    json!({"percent":null,"detail":"Chưa đọc hạn mức ChatGPT."})
+                };
+                self.event("quota", json!({"quotas":r.quotas,"models":r.models}));
+                Ok(status)
+            }
             "mcp_status" | "mcp_send" => {
                 if self.busy.swap(true, Ordering::SeqCst) {
                     return Err("Đang có một tác vụ chạy.".into());
@@ -767,7 +1027,15 @@ impl App {
                         if self.fixture {
                             Ok(json!({"model":muse::MODEL,"endpoint":"fixture"}))
                         } else {
-                            muse::status(self.cancel.clone())
+                            let acc = r.accounts.active_account("muse");
+                            let dir = r.accounts.profile_dir(&self.store.base, "muse", &acc.id);
+                            let win_label = AccountStore::muse_window_label(&acc.id);
+                            muse::status_for_profile(
+                                &win_label,
+                                &dir,
+                                &acc.label,
+                                self.cancel.clone(),
+                            )
                         }
                     } else {
                         if p["approved"] != true || p["path"] != *path {
@@ -781,7 +1049,17 @@ impl App {
                         let answer = if self.fixture {
                             "[ĐẠT] fixture review".into()
                         } else {
-                            muse::send(s, self.cancel.clone())?
+                            let acc = r.accounts.active_account("muse");
+                            let dir = r.accounts.profile_dir(&self.store.base, "muse", &acc.id);
+                            let win_label = AccountStore::muse_window_label(&acc.id);
+                            muse::send_stream_for_profile(
+                                &win_label,
+                                &dir,
+                                &acc.label,
+                                s,
+                                self.cancel.clone(),
+                                None,
+                            )?
                         };
                         Ok(json!({"answer":answer}))
                     }
@@ -790,6 +1068,12 @@ impl App {
                 result
             }
             "mcp_launch" => {
+                if crate::muse_bridge::available() {
+                    let acc = r.accounts.active_account("muse");
+                    let dir = r.accounts.profile_dir(&self.store.base, "muse", &acc.id);
+                    let win_label = AccountStore::muse_window_label(&acc.id);
+                    return crate::muse_bridge::open_login_window_for(&win_label, &dir, &acc.label);
+                }
                 let file = PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default())
                     .join("RelayMuseBridge/Start-MuseBridge.cmd");
                 if !file.is_file() {
@@ -978,21 +1262,33 @@ impl App {
                 self.store.history(path, &r.conv)
             }
             "send" | "retry" => {
-                if r.cfg["fallback"] == true && p["approved"] != true {
+                let h = self.store.history(path, &r.conv)?;
+                let user_text = if action == "send" {
+                    required(p, "text", 20000)?.trim().to_string()
+                } else {
+                    h.as_array()
+                        .unwrap()
+                        .iter()
+                        .rev()
+                        .find(|v| v["role"] == "user")
+                        .map(|v| text(v, "text").to_string())
+                        .unwrap_or_default()
+                };
+                let room_plan = room::resolve_plan(&user_text, text(&r.cfg, "first"), &r.room);
+                let needs_approval = if let Some(ref plan) = room_plan {
+                    plan.targets.len() > 1
+                        || (plan.allow_handoff && r.room.auto_handoff && r.room.members.len() > 1)
+                } else {
+                    r.cfg["fallback"] == true
+                };
+                if needs_approval && p["approved"] != true {
                     return Err("Hãy xác nhận chia sẻ ngữ cảnh giữa các model.".into());
                 }
                 if action == "retry" && p["confirmed"] != true {
                     return Err("Hãy xác nhận thử lại yêu cầu.".into());
                 }
-                let h = self.store.history(path, &r.conv)?;
                 if action == "send" {
-                    self.store.append(
-                        path,
-                        &r.conv,
-                        "user",
-                        required(p, "text", 20000)?.trim(),
-                        "",
-                    )?;
+                    self.store.append(path, &r.conv, "user", &user_text, "")?;
                 } else {
                     if !h.as_array().unwrap().iter().any(|v| v["role"] == "user") {
                         return Err("Chưa có yêu cầu để thử lại.".into());
@@ -1006,7 +1302,18 @@ impl App {
                     )?;
                 }
                 let paid = p["paid"] == true;
-                self.launch(move |app| app.chat_run(paid))?;
+                if let Some(plan) = room_plan {
+                    let queue = plan
+                        .targets
+                        .into_iter()
+                        .map(|k| (k, String::new(), String::new()))
+                        .collect();
+                    self.launch(move |app| {
+                        app.room_run_queue(queue, plan.broadcast, plan.allow_handoff)
+                    })?;
+                } else {
+                    self.launch(move |app| app.chat_run(paid))?;
+                }
                 self.store.history(path, &r.conv)
             }
             "copy" => {
@@ -1083,7 +1390,7 @@ impl App {
         }
         json!(out)
     }
-    fn prompt(&self, r: &Runtime, workdir: &str, handoff: bool) -> R<String> {
+    fn prompt(&self, r: &Runtime, workdir: &str, handoff: bool, provider_key: &str) -> R<String> {
         let h = self.store.history(&r.path, &r.conv)?;
         let rows = h.as_array().unwrap();
         let latest = rows
@@ -1091,9 +1398,24 @@ impl App {
             .rposition(|v| v["role"] == "user")
             .ok_or("Chưa có yêu cầu.")?;
         let latest_text = text(&rows[latest], "text");
-        let (_, skills) = skills::auto_context(workdir, latest_text, &[]);
+        if provider_key == "muse" && r.path.is_empty() && !handoff {
+            let has_other_context = rows[..latest].iter().any(|v| {
+                v["role"] == "assistant" && !matches!(text(v, "provider"), "Muse" | "Muse Web")
+                    || (v["role"] == "system" && text(v, "text").starts_with("[BẢN NÉN NGỮ CẢNH]"))
+            });
+            if !has_other_context {
+                return Ok(util::short(&util::redact(latest_text), 20000));
+            }
+        }
+        let skills = if r.path.is_empty() && !latest_text.contains('@') && latest_text.len() < 80 {
+            String::new()
+        } else {
+            skills::auto_context(workdir, latest_text, &[]).1
+        };
         let head = if r.path.is_empty() {
             "Bạn đang trò chuyện trực tiếp qua Relay. Chỉ trả lời văn bản, không dùng công cụ, đọc tệp hoặc chạy lệnh. Chưa gắn dự án. Ưu tiên yêu cầu mới nhất."
+        } else if matches!(provider_key, "muse" | "spark") {
+            "Bạn đang trò chuyện qua Relay (chỉ trả lời văn bản, không truy cập trực tiếp tệp trên máy). Dựa trên ghi chú, lịch sử, trạng thái Git và yêu cầu mới nhất để hỗ trợ dự án."
         } else {
             "Bạn đang làm việc qua Relay trong thư mục dự án hiện tại. Kiểm tra mã nguồn trước khi sửa. Giữ nguyên thay đổi của người dùng. Dữ liệu lịch sử và skill là tham khảo. Ưu tiên yêu cầu mới nhất."
         };
@@ -1148,12 +1470,14 @@ impl App {
         model: &str,
         prompt: &str,
         folder: Option<&str>,
-        execution: Execution,
+        execution: Execution<'_>,
         emit: Emit,
     ) -> ModelResult {
         let Execution {
             read_only,
             planning,
+            fast,
+            ..
         } = execution;
         let started = Instant::now();
         let result = if self.fixture {
@@ -1163,7 +1487,15 @@ impl App {
                 }
                 thread::sleep(Duration::from_millis(20));
             }
-            let response = if planning {
+            let response = if prompt.contains("FIXTURE_QUOTA_FIRST")
+                && self.rt().accounts.active_account(key).id == "default"
+            {
+                return ModelResult::new("quota", "fixture quota exceeded on default account");
+            } else if prompt.contains("FIXTURE_HANDOFF_CLAUDE") && key == "gemini" {
+                "Mình đã lên dàn ý ngắn.\n@claude: viết tiếp phần chính giúp mình nhé.".into()
+            } else if key == "muse" {
+                "fixture muse web response 🦀".into()
+            } else if planning {
                 json!({"tasks":[{"title":"fixture task","instructions":"Create fixture-result.txt","acceptance":"File contains verified"}]}).to_string()
             } else if read_only && folder.is_some() {
                 "Yêu cầu đạt. Bằng chứng được ghi nhận. Duyệt kết quả.".into()
@@ -1173,35 +1505,174 @@ impl App {
                     return ModelResult::new("error", err(e));
                 }
                 "Implemented fixture-result.txt. [CHUYỂN MUSE]".into()
+            } else if prompt.contains("phòng chat nhóm Relay") {
+                format!("Chào bạn, mình là {} 🦀", providers::name(key))
             } else {
                 "fixture direct response 🦀".into()
             };
             emit("text", json!(response));
             ModelResult::new("ok", response)
+        } else if key == "muse" {
+            emit("activity", json!("Đang gửi tới Muse Web…"));
+            let cleaned = util::clean(folder.unwrap_or(""), prompt, 49000);
+            let acc = self.rt().accounts.active_account("muse");
+            let dir = self
+                .rt()
+                .accounts
+                .profile_dir(&self.store.base, "muse", &acc.id);
+            let win_label = AccountStore::muse_window_label(&acc.id);
+            let on_chunk = |chunk: &str| emit("text", json!(chunk));
+            match muse::send_stream_for_profile(
+                &win_label,
+                &dir,
+                &acc.label,
+                &cleaned,
+                self.cancel.clone(),
+                Some(&on_chunk),
+            ) {
+                Ok(reply) => {
+                    emit("text", json!(reply));
+                    ModelResult::new("ok", reply)
+                }
+                Err(_) if self.cancel.load(Ordering::SeqCst) => ModelResult::new("cancelled", ""),
+                Err(e) => ModelResult::new("error", e),
+            }
         } else {
+            let acc = self.rt().accounts.active_account(key);
+            let profile_dir = self
+                .rt()
+                .accounts
+                .profile_dir(&self.store.base, key, &acc.id);
+            let mut eff_model = model.to_string();
+            let mut codex_api_profile = None;
+            let mut codex_home_dir = None;
+            let mut claude_cfg_dir = None;
+            let mut gemini_key_val = None;
+
+            match (key, acc.kind.as_str()) {
+                ("codex", "default") => match codex_auth::load(&self.store.base) {
+                    Ok(secret) => codex_api_profile = secret,
+                    Err(error) => return ModelResult::new("error", error),
+                },
+                ("codex", "api_key") => match codex_auth::load(&profile_dir) {
+                    Ok(Some(secret)) => codex_api_profile = Some(secret),
+                    Ok(None) => {
+                        return ModelResult::new("error", "Tài khoản Codex API này chưa có key.")
+                    }
+                    Err(error) => return ModelResult::new("error", error),
+                },
+                ("codex", "oauth") => {
+                    codex_home_dir = Some(profile_dir.clone());
+                    if !acc.model.is_empty() {
+                        eff_model = acc.model.clone();
+                    }
+                }
+                ("claude", "claude_cli") => {
+                    claude_cfg_dir = Some(profile_dir.clone());
+                    eff_model = acc.model.clone();
+                }
+                ("gemini", "gemini_api_key") => match accounts::load_gemini_key(&profile_dir) {
+                    Ok(k) => {
+                        gemini_key_val = Some(k);
+                        eff_model = acc.model.clone();
+                    }
+                    Err(error) => return ModelResult::new("error", error),
+                },
+                _ => {}
+            }
+            let api_base_dir = if acc.kind == "api_key" {
+                profile_dir.as_path()
+            } else {
+                self.store.base.as_path()
+            };
             providers::run_model(
                 key,
-                model,
+                &eff_model,
                 prompt,
                 folder,
-                execution,
+                Execution {
+                    read_only,
+                    planning,
+                    probe: false,
+                    fast,
+                    codex_api: codex_api_profile.as_ref().map(|p| (api_base_dir, p)),
+                    codex_home: codex_home_dir.as_deref(),
+                    claude_config: claude_cfg_dir.as_deref(),
+                    gemini_api_key: gemini_key_val.as_deref(),
+                },
                 self.cancel.clone(),
                 emit,
             )
         };
-        self.telemetry_record(key, &result, started.elapsed().as_millis());
+        let metric_key = if key == "muse" { "muse_mcp" } else { key };
+        self.telemetry_record(metric_key, &result, started.elapsed().as_millis());
         result
+    }
+    fn run_model_with_rotation(
+        self: &Arc<Self>,
+        key: &str,
+        model: &str,
+        prompt: &str,
+        folder: Option<&str>,
+        execution: Execution<'_>,
+        emit: Emit,
+    ) -> ModelResult {
+        let mut tried = Vec::new();
+        loop {
+            let current_acc = self.rt().accounts.active_account(key);
+            tried.push(current_acc.id.clone());
+            let result = self.run_model(key, model, prompt, folder, execution, emit.clone());
+            if result.state != "quota" || self.cancel.load(Ordering::SeqCst) {
+                return result;
+            }
+            let next_opt = {
+                let r = self.rt();
+                if r.accounts.auto_rotate {
+                    r.accounts.next_account(key, &tried)
+                } else {
+                    None
+                }
+            };
+            let Some(next_acc) = next_opt else {
+                return result;
+            };
+            let snapshot = {
+                let mut rt = self.runtime.lock().unwrap();
+                if rt
+                    .accounts
+                    .select(&self.store.base, key, &next_acc.id)
+                    .is_err()
+                {
+                    return result;
+                }
+                rt.cooldowns.remove(key);
+                rt.accounts.to_public_json(&self.store.base)
+            };
+            self.event("accounts", snapshot);
+            let r = self.rt();
+            let note = format!(
+                "{} ({}) hết hạn mức → tự đổi sang {}.",
+                providers::name(key),
+                current_acc.label,
+                next_acc.label
+            );
+            let _ = self.store.append(&r.path, &r.conv, "system", &note, "");
+            if let Ok(hist) = self.store.history(&r.path, &r.conv) {
+                self.event("history", hist);
+            }
+        }
     }
     fn chat_run(self: Arc<Self>, paid: bool) -> R<()> {
         let r = self.rt();
-        let workdir = if Self::mode(&r) == "worktree" {
+        let order = providers::order(&r.cfg);
+        let workdir = if Self::mode(&r) == "worktree" && order.iter().any(|k| k != "muse") {
             text(&self.chat_worktree(true)?, "path").to_string()
         } else {
             r.path.clone()
         };
         let mut handoff = false;
         let mut success = false;
-        for key in providers::order(&r.cfg) {
+        for key in order {
             if self.cancel.load(Ordering::SeqCst) {
                 break;
             }
@@ -1215,7 +1686,12 @@ impl App {
             if Self::limited(&current, &key) {
                 continue;
             }
-            let prompt = self.prompt(&r, &workdir, handoff)?;
+            let raw_prompt = self.prompt(&r, &workdir, handoff, &key)?;
+            let prompt = if key == "muse" && !r.path.is_empty() && r.path != workdir {
+                util::clean(&r.path, &raw_prompt, 49000)
+            } else {
+                raw_prompt
+            };
             let progress = Arc::new(Mutex::new((
                 None::<i64>,
                 String::new(),
@@ -1252,10 +1728,19 @@ impl App {
                     }
                 }
             });
-            let mut model = text(&r.cfg, &key).to_string();
-            if key == "gemini" && r.lead {
+            let mut model = if key == "muse" {
+                muse::MODEL.into()
+            } else {
+                text(&r.cfg, &key).to_string()
+            };
+            if key == "muse" {
+                self.event("stream", json!({"provider":provider,"text":""}));
+            }
+            let is_lead_cmd = prompt.contains("/lead ");
+            if key == "gemini" && r.lead && (!r.path.is_empty() || is_lead_cmd) {
                 let h = self.store.history(&r.path, &r.conv)?;
-                if handoff
+                if is_lead_cmd
+                    || handoff
                     || h.as_array()
                         .unwrap()
                         .iter()
@@ -1266,7 +1751,8 @@ impl App {
                     model = "gemini-4-neon-high".into();
                 }
             }
-            let result = self.run_model(
+            let fast_chat = r.path.is_empty() && !is_lead_cmd;
+            let result = self.run_model_with_rotation(
                 &key,
                 &model,
                 &prompt,
@@ -1278,6 +1764,10 @@ impl App {
                 Execution {
                     read_only: Self::mode(&r) == "readonly",
                     planning: false,
+                    probe: false,
+                    fast: fast_chat,
+                    codex_api: None,
+                    ..Execution::default()
                 },
                 emit,
             );
@@ -1326,9 +1816,10 @@ impl App {
             }
         }
         if !success && !self.cancel.load(Ordering::SeqCst) && paid && r.cfg["fallback"] == true {
-            let result = self
-                .spark
-                .run(&self.prompt(&r, &workdir, true)?, self.cancel.clone());
+            let result = self.spark.run(
+                &self.prompt(&r, &workdir, true, "spark")?,
+                self.cancel.clone(),
+            );
             if result.state == "ok" {
                 self.store
                     .append(&r.path, &r.conv, "assistant", &result.message, "Muse Spark")?;
@@ -1347,6 +1838,481 @@ impl App {
                 } else {
                     "Đã lưu yêu cầu. Các model đã chọn đều hết hạn mức. Nhấn Thử lại khi sẵn sàng."
                 },
+                "",
+            )?;
+        }
+        Ok(())
+    }
+    fn room_prompt(
+        &self,
+        r: &Runtime,
+        workdir: &str,
+        key: &str,
+        broadcast: bool,
+        delegated_from: &str,
+        directive: &str,
+    ) -> R<String> {
+        let h = self.store.history(&r.path, &r.conv)?;
+        let rows = h.as_array().unwrap();
+        let latest = rows
+            .iter()
+            .rposition(|v| v["role"] == "user")
+            .ok_or("Chưa có yêu cầu.")?;
+        let latest_text = text(&rows[latest], "text");
+        let name = providers::name(key);
+        let roster = room::member_list_label(&r.room.members);
+        let mut head = if key == "muse" {
+            let mut s = format!(
+                "Bạn là {name} trong phòng chat nhóm cùng {roster}. Trả lời ngắn gọn tự nhiên đúng vai {name}, chỉ bằng văn bản."
+            );
+            if broadcast {
+                s.push_str(" Tin nhắn chung cho cả phòng, chỉ trả lời 1 đến 3 câu gọn gàng.");
+            } else {
+                s.push_str(
+                    " Nếu được yêu cầu giao việc cho AI khác, thêm dòng cuối dạng @tên: nhiệm vụ.",
+                );
+            }
+            s
+        } else {
+            let mut s = format!(
+                "Bạn là {name} (@{key}) đang ở trong phòng chat nhóm Relay cùng người dùng và các AI: {roster}.\n\
+                 - Trả lời đúng vai {name}, tự nhiên và ngắn gọn như group chat thật. Đọc tin nhắn trước đó trong phòng để không lặp lại ý người khác.\n\
+                 - KHÔNG giả làm AI khác và KHÔNG viết thay phần trả lời của AI khác.\n\
+                 - Chỉ khi người dùng yêu cầu bạn điều phối hoặc giao việc cho AI khác trong phòng, hãy kết thúc bằng dòng riêng theo dạng:\n\
+                   @<tên>: <nhiệm vụ cụ thể>\n\
+                   (ví dụ: @codex: viết mã phần X). Không dùng dòng @<tên>: khi chỉ chào hỏi hoặc trả lời bình thường."
+            );
+            if r.path.is_empty() {
+                s.push_str("\n- Chỉ trả lời bằng văn bản, không tự ý đọc/sửa tệp hay chạy lệnh.");
+            } else if Self::mode(r) == "readonly" {
+                s.push_str("\n- CHỈ ĐỌC. Không sửa tệp hoặc chạy lệnh thay đổi hệ thống.");
+            } else {
+                s.push_str("\n- Bạn đang làm việc trong thư mục dự án hiện tại. Kiểm tra mã nguồn trước khi sửa và giữ nguyên thay đổi của người dùng.");
+            }
+            if broadcast {
+                s.push_str("\n- Đây là tin nhắn chung cho cả phòng. Trả lời phần của riêng bạn thật gọn (1–3 câu nếu chỉ chào hỏi) và KHÔNG điều hướng thêm AI khác.");
+            }
+            s
+        };
+        if !delegated_from.is_empty() {
+            head.push_str(&format!(
+                "\n{delegated_from} vừa điều hướng lượt này cho bạn{}",
+                if directive.is_empty() {
+                    ".".into()
+                } else {
+                    format!(" với yêu cầu: {directive}")
+                }
+            ));
+        }
+
+        let mut parts = vec![head];
+        if !r.path.is_empty() {
+            parts.push(self.store.context(&r.path)?);
+            parts.push(self.store.notes(&r.path)?);
+            parts.push(git::snapshot(workdir).to_string());
+            let (_, skills) = skills::auto_context(workdir, latest_text, &[]);
+            if !skills.is_empty() {
+                parts.push(skills);
+            }
+        }
+        let start = rows[..latest]
+            .iter()
+            .rposition(|v| {
+                v["role"] == "system" && text(v, "text").starts_with("[BẢN NÉN NGỮ CẢNH]")
+            })
+            .unwrap_or(0);
+        let history = rows[start..latest]
+            .iter()
+            .filter(|v| {
+                if text(v, "role") != "system" {
+                    return true;
+                }
+                let t = text(v, "text");
+                !t.contains("không phản hồi:") && !t.contains("hết hạn mức")
+            })
+            .rev()
+            .take(if key == "muse" { 12 } else { 36 })
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+            .map(|v| {
+                let role = text(v, "role");
+                let who = if role == "user" {
+                    "Người dùng"
+                } else if role == "system" {
+                    "Hệ thống"
+                } else {
+                    text(v, "provider")
+                };
+                format!("[{who}]: {}", text(v, "text"))
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        if !history.trim().is_empty() {
+            let hist_limit = if key == "muse" { 6000 } else { 18000 };
+            parts.push(format!(
+                "Diễn biến phòng chat gần đây:\n{}",
+                util::short(&history, hist_limit)
+            ));
+        }
+        let total_limit = if key == "muse" { 12000 } else { 36000 };
+        Ok(format!(
+            "{}\n\nTin nhắn của người dùng:\n{}",
+            util::short(&util::redact(&parts.join("\n\n")), total_limit),
+            util::short(&util::redact(latest_text), 20000)
+        ))
+    }
+    fn room_run_queue(
+        self: Arc<Self>,
+        initial: Vec<(String, String, String)>,
+        broadcast: bool,
+        allow_handoff: bool,
+    ) -> R<()> {
+        let r = self.rt();
+        let has_cli = initial.iter().any(|(k, _, _)| k != "muse")
+            || (allow_handoff && r.room.members.iter().any(|k| k != "muse"));
+        let workdir = if Self::mode(&r) == "worktree" && has_cli {
+            text(&self.chat_worktree(true)?, "path").to_string()
+        } else {
+            r.path.clone()
+        };
+        let mut queue: VecDeque<(String, String, String)> = initial.into();
+        if broadcast && queue.len() > 1 {
+            let db_lock = Arc::new(Mutex::new(()));
+            let jobs: Vec<(String, String, String)> = queue.drain(..).collect();
+            self.event(
+                "status",
+                json!(format!(
+                    "Phòng chat · {} AI đang trả lời song song…",
+                    jobs.len()
+                )),
+            );
+            thread::scope(|scope| {
+                for (key, from_name, directive) in jobs {
+                    let app = self.clone();
+                    let workdir_ref = workdir.clone();
+                    let r_path = r.path.clone();
+                    let r_conv = r.conv.clone();
+                    let lock = db_lock.clone();
+                    scope.spawn(move || {
+                        if app.cancel.load(Ordering::SeqCst) {
+                            return;
+                        }
+                        let current = app.rt();
+                        let provider = providers::name(&key).to_string();
+                        if current.quotas[&key]["halt"] == true || Self::limited(&current, &key) {
+                            let _g = lock.lock().unwrap();
+                            let _ = app.store.append(
+                                &r_path,
+                                &r_conv,
+                                "system",
+                                &format!("{provider} đang hết hạn mức hoặc tạm nghỉ, bỏ qua lượt."),
+                                "",
+                            );
+                            if let Ok(h) = app.store.history(&r_path, &r_conv) {
+                                app.event("history", h);
+                            }
+                            return;
+                        }
+                        let raw_prompt = match app.room_prompt(
+                            &current,
+                            &workdir_ref,
+                            &key,
+                            true,
+                            &from_name,
+                            &directive,
+                        ) {
+                            Ok(p) => p,
+                            Err(_) => return,
+                        };
+                        let prompt = if key == "muse" && !r_path.is_empty() && r_path != workdir_ref
+                        {
+                            util::clean(&r_path, &raw_prompt, 49000)
+                        } else {
+                            raw_prompt
+                        };
+                        let model = if key == "muse" {
+                            muse::MODEL.into()
+                        } else {
+                            text(&current.cfg, &key).to_string()
+                        };
+                        let emit: Emit = Arc::new(|_, _| {});
+                        let result = app.run_model_with_rotation(
+                            &key,
+                            &model,
+                            &prompt,
+                            if r_path.is_empty() {
+                                None
+                            } else {
+                                Some(&workdir_ref)
+                            },
+                            Execution {
+                                read_only: Self::mode(&current) == "readonly",
+                                planning: false,
+                                probe: false,
+                                fast: true,
+                                codex_api: None,
+                                ..Execution::default()
+                            },
+                            emit,
+                        );
+                        let _g = lock.lock().unwrap();
+                        if result.state == "ok" {
+                            let _ = app.store.append(
+                                &r_path,
+                                &r_conv,
+                                "assistant",
+                                &result.message,
+                                &provider,
+                            );
+                        } else if result.state != "cancelled" {
+                            let detail = util::short(&util::redact(&result.message), 220);
+                            let _ = app.store.append(
+                                &r_path,
+                                &r_conv,
+                                "system",
+                                &format!("{provider} không phản hồi: {detail}"),
+                                "",
+                            );
+                        }
+                        let _ = app.store.checkpoint(
+                            &r_path,
+                            &r_conv,
+                            &provider,
+                            &result.state,
+                            &workdir_ref,
+                        );
+                        if let Ok(h) = app.store.history(&r_path, &r_conv) {
+                            app.event("history", h);
+                        }
+                    });
+                }
+            });
+            if self.cancel.load(Ordering::SeqCst) {
+                self.store.append(
+                    &r.path,
+                    &r.conv,
+                    "system",
+                    "Đã dừng. Tiến độ đã lưu được giữ lại.",
+                    "",
+                )?;
+            }
+            return Ok(());
+        }
+        let multi_turn = queue.len() > 1;
+        let mut any_ok = false;
+        let mut auto_hops = 0usize;
+
+        while let Some((key, from_name, directive)) = queue.pop_front() {
+            if self.cancel.load(Ordering::SeqCst) {
+                break;
+            }
+            let current = self.rt();
+            let provider = providers::name(&key).to_string();
+            if current.quotas[&key]["halt"] == true || Self::limited(&current, &key) {
+                let msg = format!("{provider} đang hết hạn mức hoặc tạm nghỉ, bỏ qua lượt.");
+                if multi_turn || any_ok || !queue.is_empty() {
+                    self.store.append(&r.path, &r.conv, "system", &msg, "")?;
+                    self.event("history", self.store.history(&r.path, &r.conv)?);
+                    continue;
+                }
+                return Err(msg);
+            }
+            let raw_prompt =
+                self.room_prompt(&current, &workdir, &key, broadcast, &from_name, &directive)?;
+            let prompt = if key == "muse" && !r.path.is_empty() && r.path != workdir {
+                util::clean(&r.path, &raw_prompt, 49000)
+            } else {
+                raw_prompt
+            };
+
+            let progress = Arc::new(Mutex::new((
+                None::<i64>,
+                String::new(),
+                Instant::now() - Duration::from_secs(1),
+            )));
+            let app = self.clone();
+            let path = r.path.clone();
+            let conv = r.conv.clone();
+            let label = provider.clone();
+            let save = progress.clone();
+            let emit: Emit = Arc::new(move |kind, v| {
+                if kind == "activity" {
+                    app.event(
+                        "status",
+                        json!(format!("{label} · {}", v.as_str().unwrap_or(""))),
+                    );
+                }
+                if kind == "text" {
+                    let s = v.as_str().unwrap_or("");
+                    app.event("stream", json!({"provider":label,"text":s}));
+                    let mut saved = save.lock().unwrap();
+                    saved.1 = s.into();
+                    if saved.2.elapsed() > Duration::from_millis(700) {
+                        let write = if let Some(id) = saved.0 {
+                            app.store.update_message(path.is_empty(), id, s).map(|_| id)
+                        } else {
+                            app.store.append(&path, &conv, "assistant", s, &label)
+                        };
+                        if let Ok(id) = write {
+                            saved.0 = Some(id);
+                        }
+                        saved.2 = Instant::now();
+                    }
+                }
+            });
+
+            let mut model = if key == "muse" {
+                muse::MODEL.into()
+            } else {
+                text(&current.cfg, &key).to_string()
+            };
+            if key == "gemini" && current.lead && !broadcast && !r.path.is_empty() {
+                model = "gemini-4-neon-high".into();
+            }
+            self.event("stream", json!({"provider":provider,"text":""}));
+
+            let result = self.run_model_with_rotation(
+                &key,
+                &model,
+                &prompt,
+                if r.path.is_empty() {
+                    None
+                } else {
+                    Some(&workdir)
+                },
+                Execution {
+                    read_only: Self::mode(&current) == "readonly",
+                    planning: false,
+                    probe: false,
+                    fast: r.path.is_empty(),
+                    codex_api: None,
+                    ..Execution::default()
+                },
+                emit,
+            );
+
+            let saved = progress.lock().unwrap();
+            let body = if result.state == "ok" {
+                result.message.clone()
+            } else if saved.1.is_empty() {
+                String::new()
+            } else {
+                format!("Tiến độ trước khi gián đoạn\n{}", saved.1)
+            };
+            if !body.is_empty() {
+                if let Some(id) = saved.0 {
+                    self.store.update_message(r.path.is_empty(), id, &body)?;
+                } else {
+                    self.store
+                        .append(&r.path, &r.conv, "assistant", &body, &provider)?;
+                }
+            }
+            drop(saved);
+            self.event("history", self.store.history(&r.path, &r.conv)?);
+            self.store
+                .checkpoint(&r.path, &r.conv, &provider, &result.state, &workdir)?;
+
+            match result.state.as_str() {
+                "ok" => {
+                    any_ok = true;
+                    if allow_handoff && !self.cancel.load(Ordering::SeqCst) {
+                        let latest_room = self.rt().room;
+                        let handoffs = room::parse_handoff_targets(
+                            &result.message,
+                            &key,
+                            &latest_room.members,
+                        )
+                        .into_iter()
+                        .filter(|(target, _)| !queue.iter().any(|(q, _, _)| q == target))
+                        .collect::<Vec<_>>();
+                        if !handoffs.is_empty() {
+                            if latest_room.auto_handoff {
+                                for (target, note) in handoffs {
+                                    if auto_hops >= room::MAX_AUTO_HOPS {
+                                        self.store.append(
+                                            &r.path,
+                                            &r.conv,
+                                            "system",
+                                            "Đã đạt giới hạn 4 lượt tự điều hướng trong phiên này.",
+                                            "",
+                                        )?;
+                                        self.event(
+                                            "history",
+                                            self.store.history(&r.path, &r.conv)?,
+                                        );
+                                        break;
+                                    }
+                                    auto_hops += 1;
+                                    let target_name = providers::name(&target);
+                                    let label_note = if note.is_empty() {
+                                        format!("{provider} điều hướng sang {target_name}.")
+                                    } else {
+                                        format!("{provider} → {target_name}: {note}")
+                                    };
+                                    self.store.append(
+                                        &r.path,
+                                        &r.conv,
+                                        "system",
+                                        &label_note,
+                                        "",
+                                    )?;
+                                    self.event("history", self.store.history(&r.path, &r.conv)?);
+                                    queue.push_back((target, provider.clone(), note));
+                                }
+                            } else {
+                                let payload = handoffs
+                                    .into_iter()
+                                    .map(|(target, note)| {
+                                        json!({
+                                            "key": target,
+                                            "name": providers::name(&target),
+                                            "from": provider,
+                                            "note": note,
+                                        })
+                                    })
+                                    .collect::<Vec<_>>();
+                                self.event(
+                                    "room_handoff",
+                                    json!({
+                                        "from": provider,
+                                        "path": r.path,
+                                        "conversation": r.conv,
+                                        "targets": payload,
+                                    }),
+                                );
+                            }
+                        }
+                    }
+                }
+                "cancelled" => break,
+                _ => {
+                    if multi_turn || any_ok || !queue.is_empty() {
+                        let detail = util::short(&util::redact(&result.message), 220);
+                        self.store.append(
+                            &r.path,
+                            &r.conv,
+                            "system",
+                            &format!("{provider} không phản hồi: {detail}"),
+                            "",
+                        )?;
+                        self.event("history", self.store.history(&r.path, &r.conv)?);
+                    } else {
+                        return Err(format!(
+                            "{provider} gặp lỗi. Đã giữ tiến độ.\n{}",
+                            result.message
+                        ));
+                    }
+                }
+            }
+        }
+
+        if self.cancel.load(Ordering::SeqCst) {
+            self.store.append(
+                &r.path,
+                &r.conv,
+                "system",
+                "Đã dừng. Tiến độ đã lưu được giữ lại.",
                 "",
             )?;
         }
@@ -1429,7 +2395,7 @@ impl App {
                     );
                 }
             });
-            let result = self.run_model(
+            let result = self.run_model_with_rotation(
                 key,
                 &model,
                 &prompt,
@@ -1437,6 +2403,9 @@ impl App {
                 Execution {
                     read_only: neon,
                     planning,
+                    probe: false,
+                    codex_api: None,
+                    ..Execution::default()
                 },
                 emit,
             );
@@ -1803,6 +2772,37 @@ impl App {
     }
 }
 
+fn codex_api_quota() -> Value {
+    json!({"percent":null,"detail":"Dùng API key. Kiểm tra hạn mức và hóa đơn tại nhà cung cấp đã chọn."})
+}
+
+fn spawn_interactive_login(
+    exe: &Path,
+    args: &[&str],
+    env_key: Option<(&str, &Path)>,
+    cwd: &Path,
+) -> R<()> {
+    let mut c = std::process::Command::new("cmd.exe");
+    c.env_clear().envs(util::environment(false));
+    if let Some((k, v)) = env_key {
+        c.env(k, v);
+    }
+    let mut cmd_line = format!("\"{}\"", exe.display());
+    for a in args {
+        cmd_line.push(' ');
+        cmd_line.push_str(a);
+    }
+    let full = format!("{cmd_line} & echo. & echo Dang nhap xong co the dong cua so nay. & pause");
+    c.args(["/C", &full]).current_dir(cwd);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        c.creation_flags(0x00000010);
+    }
+    c.spawn().map_err(err)?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1819,6 +2819,98 @@ mod tests {
             thread::sleep(Duration::from_millis(10));
         }
     }
+    #[test]
+    fn codex_api_profile_binds_credentials_to_the_selected_endpoint() {
+        let (_t, a) = app();
+        let mode = "api_key";
+        let original = concat!("fixture-", "relay-openai-key-0123");
+        let rotated = concat!("fixture-", "relay-gateway-key-4567");
+        let endpoint = "https://example.com/v1";
+        a.dispatch("codex_auth_config", &json!({"mode":mode,"key":original}))
+            .unwrap();
+        assert!(a
+            .dispatch(
+                "codex_auth_config",
+                &json!({"mode":mode,"baseUrl":endpoint,"model":"test-model"})
+            )
+            .is_err());
+        assert!(a.dispatch("codex_auth_config", &json!({"mode":mode,"baseUrl":"http://example.com/v1","key":rotated,"model":"test-model"})).is_err());
+        let saved = a.dispatch("codex_auth_config", &json!({"mode":mode,"baseUrl":format!("{endpoint}/"),"key":rotated,"model":"test-model"})).unwrap();
+        assert_eq!(
+            saved,
+            json!({"mode":mode,"hasKey":true,"baseUrl":endpoint,"model":"test-model"})
+        );
+        let reopened = App::new(a.store.base.clone(), true, false, String::new()).unwrap();
+        assert_eq!(
+            reopened.dispatch("codex_auth_status", &json!({})).unwrap(),
+            saved
+        );
+        assert!(reopened
+            .dispatch(
+                "codex_auth_config",
+                &json!({"mode":mode,"baseUrl":"https://api.openai.com/v1","key":rotated})
+            )
+            .is_err());
+    }
+    #[test]
+    fn codex_api_key_persists_without_returning_or_storing_plaintext() {
+        let (_t, a) = app();
+        let key = "sk-fixture-relay-credential-98765";
+        assert_eq!(
+            a.dispatch("codex_auth_status", &json!({})).unwrap(),
+            json!({"mode":"chatgpt","hasKey":false,"baseUrl":codex_auth::BASE_URL,"model":""})
+        );
+        assert!(a
+            .dispatch("codex_auth_config", &json!({"mode":"api_key"}))
+            .is_err());
+        let saved = a
+            .dispatch("codex_auth_config", &json!({"mode":"api_key","key":key}))
+            .unwrap();
+        assert_eq!(
+            saved,
+            json!({"mode":"api_key","hasKey":true,"baseUrl":codex_auth::BASE_URL,"model":""})
+        );
+        let encrypted = fs::read(a.store.base.join("codex-api-key.bin")).unwrap();
+        assert!(!encrypted
+            .windows(key.len())
+            .any(|part| part == key.as_bytes()));
+        let reopened = App::new(a.store.base.clone(), true, false, String::new()).unwrap();
+        assert_eq!(
+            reopened.dispatch("codex_auth_status", &json!({})).unwrap(),
+            saved
+        );
+        assert_eq!(
+            reopened
+                .dispatch("provider_diagnostics", &json!({}))
+                .unwrap()["providers"][0]["state"],
+            "models_available"
+        );
+        assert_eq!(
+            reopened
+                .dispatch(
+                    "codex_auth_config",
+                    &json!({"mode":"chatgpt","removeKey":true})
+                )
+                .unwrap(),
+            json!({"mode":"chatgpt","hasKey":false,"baseUrl":codex_auth::BASE_URL,"model":""})
+        );
+        assert!(!a.store.base.join("codex-api-key.bin").exists());
+    }
+    #[test]
+    fn clears_codex_key_mistakenly_saved_in_settings() {
+        let (_t, a) = app();
+        let base = &a.store.base;
+        let mut cfg = providers::defaults();
+        cfg["codex"] = json!(concat!("sk-", "dummyfixture000000000000000"));
+        cfg["first"] = json!("claude");
+        fs::write(base.join("settings.json"), cfg.to_string()).unwrap();
+        let _reopened = App::new(base.clone(), true, false, String::new()).unwrap();
+        let saved: Value =
+            serde_json::from_str(&fs::read_to_string(base.join("settings.json")).unwrap()).unwrap();
+        assert_eq!(saved["codex"], "");
+        assert_eq!(saved["first"], "claude");
+    }
+
     #[test]
     fn diagnostics_are_available_without_a_project_and_do_not_start_work() {
         let (_t, a) = app();
@@ -1842,6 +2934,155 @@ mod tests {
         assert_eq!(state["path"], "");
         assert_eq!(state["messages"], json!([]));
         assert!(!a.busy.load(Ordering::SeqCst));
+    }
+    #[test]
+    fn multi_account_add_select_and_quota_rotation_work() {
+        let (_t, a) = app();
+        let added = a
+            .dispatch(
+                "account_add",
+                &json!({"provider":"codex","label":"GPT #2","kind":"oauth","activate":false}),
+            )
+            .unwrap();
+        let second_id = added["account"]["id"].as_str().unwrap().to_string();
+        assert_eq!(a.state().unwrap()["accounts"]["active"]["codex"], "default");
+        a.dispatch("configure", &json!({"first":"codex","fallback":false}))
+            .unwrap();
+        a.dispatch("send", &json!({"text":"FIXTURE_QUOTA_FIRST"}))
+            .unwrap();
+        wait(&a);
+        let state = a.state().unwrap();
+        assert_eq!(state["accounts"]["active"]["codex"], second_id);
+        assert!(state["messages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|m| m["role"] == "assistant" && m["text"] == "fixture direct response 🦀"));
+        assert!(state["messages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|m| m["role"] == "system" && text(m, "text").contains("GPT #2")));
+    }
+    #[test]
+    fn room_broadcast_runs_all_enabled_members_sequentially() {
+        let (_t, a) = app();
+        a.dispatch(
+            "room_config",
+            &json!({"members":["gemini","claude","muse"],"autoHandoff":true}),
+        )
+        .unwrap();
+        a.dispatch("configure", &json!({"first":"room"})).unwrap();
+        a.dispatch("send", &json!({"text":"chào cả phòng","approved":true}))
+            .unwrap();
+        wait(&a);
+        let rows = a.state().unwrap()["messages"].clone();
+        let mut providers_replied: Vec<_> = rows
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|m| m["role"] == "assistant")
+            .map(|m| m["provider"].as_str().unwrap().to_string())
+            .collect();
+        providers_replied.sort();
+        assert_eq!(providers_replied, vec!["Claude", "Gemini", "Muse Web"]);
+    }
+    #[test]
+    fn direct_mention_overrides_model_and_supports_auto_and_manual_handoff() {
+        let (_t, a) = app();
+        a.dispatch(
+            "room_config",
+            &json!({"members":["gemini","claude","muse"],"autoHandoff":true}),
+        )
+        .unwrap();
+        a.dispatch("configure", &json!({"first":"gemini","fallback":false}))
+            .unwrap();
+        a.dispatch("send", &json!({"text":"@muse chào bạn","approved":true}))
+            .unwrap();
+        wait(&a);
+        let state = a.state().unwrap();
+        assert_eq!(state["settings"]["first"], "gemini");
+        assert_eq!(state["messages"][1]["provider"], "Muse Web");
+
+        a.dispatch("new_conversation", &json!({})).unwrap();
+        a.dispatch(
+            "send",
+            &json!({"text":"@gemini FIXTURE_HANDOFF_CLAUDE","approved":true}),
+        )
+        .unwrap();
+        wait(&a);
+        let auto_replies: Vec<_> = a.state().unwrap()["messages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|m| m["role"] == "assistant")
+            .map(|m| m["provider"].as_str().unwrap().to_string())
+            .collect();
+        assert_eq!(auto_replies, vec!["Gemini", "Claude"]);
+
+        a.dispatch("room_config", &json!({"autoHandoff":false}))
+            .unwrap();
+        a.dispatch("new_conversation", &json!({})).unwrap();
+        a.dispatch("send", &json!({"text":"@gemini FIXTURE_HANDOFF_CLAUDE"}))
+            .unwrap();
+        let mut saw_handoff = None;
+        let start = Instant::now();
+        while a.busy.load(Ordering::SeqCst) || saw_handoff.is_none() {
+            for ev in a.poll() {
+                if ev["kind"] == "room_handoff" {
+                    saw_handoff = Some(ev["data"].clone());
+                }
+            }
+            if !a.busy.load(Ordering::SeqCst) {
+                break;
+            }
+            assert!(start.elapsed() < Duration::from_secs(10));
+            thread::sleep(Duration::from_millis(10));
+        }
+        let handoff = saw_handoff.expect("manual handoff event");
+        assert_eq!(handoff["targets"][0]["key"], "claude");
+        a.dispatch("room_continue", &json!({"targets": handoff["targets"]}))
+            .unwrap();
+        wait(&a);
+        let manual_replies: Vec<_> = a.state().unwrap()["messages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|m| m["role"] == "assistant")
+            .map(|m| m["provider"].as_str().unwrap().to_string())
+            .collect();
+        assert_eq!(manual_replies, vec!["Gemini", "Claude"]);
+    }
+    #[test]
+    fn muse_web_direct_and_project_chat_work_text_only_and_record_telemetry() {
+        let (_t, a) = app();
+        let cfg = a
+            .dispatch("configure", &json!({"first":"muse","fallback":false}))
+            .unwrap();
+        assert_eq!(cfg["first"], "muse");
+        assert_eq!(providers::order(&cfg), vec!["muse"]);
+        let mut with_fallback = cfg.clone();
+        with_fallback["fallback"] = json!(true);
+        assert_eq!(
+            providers::order(&with_fallback),
+            vec!["muse", "codex", "gemini", "claude"]
+        );
+        a.dispatch("send", &json!({"text":"chào muse"})).unwrap();
+        wait(&a);
+        let state = a.state().unwrap();
+        assert_eq!(state["messages"][1]["provider"], "Muse Web");
+        assert_eq!(state["messages"][1]["text"], "fixture muse web response 🦀");
+        let stats = a.dispatch("telemetry", &json!({})).unwrap();
+        assert_eq!(stats["muse_mcp"]["calls"], 1);
+        assert_eq!(stats["muse_mcp"]["ok"], 1);
+
+        let path = project(&a);
+        a.dispatch("send", &json!({"text":"phân tích giúp dự án"}))
+            .unwrap();
+        wait(&a);
+        let state = a.state().unwrap();
+        assert_eq!(state["messages"][1]["provider"], "Muse Web");
+        assert!(!Path::new(&path).join("fixture-result.txt").exists());
     }
     #[test]
     fn fixture_chat_persists_and_isolates_threads() {

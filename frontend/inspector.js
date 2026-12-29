@@ -24,6 +24,7 @@ $('searchNav').onclick=()=>{drawer(false);search();};
 $('routeEdit').onclick=()=>modelsMenu($('routeEdit'));
 $('switchFallback').onclick=()=>configure({fallback:!state.settings.fallback});
 $('switchLead').onclick=toggleLeadWorker;
+$('switchRoomHandoff').onclick=toggleRoomAutoHandoff;
 $('inspectCompact').onclick=compactChat;
 $('providerCheck').hidden=!window.__TAURI__;
 $('providerCheck').onclick=openProviderDiagnostics;
@@ -32,7 +33,7 @@ function openProviderDiagnostics(){
   drawer(false);
   dialog('Kiểm tra kết nối',520);
   const services=[['codex','Codex','codex'],['antigravity','Antigravity','gemini'],['muse','Muse Bridge','muse']];
-  const labels={ready:'Sẵn sàng',missing:'Chưa tìm thấy CLI',login_required:'Cần đăng nhập',unreachable:'Chưa kết nối',unknown:'Chưa xác minh'};
+  const labels={ready:'Sẵn sàng',models_available:'Đã đọc danh sách model',missing:'Chưa tìm thấy CLI',login_required:'Cần đăng nhập',invalid_key:'Cần nhập lại key',unreachable:'Chưa kết nối',unknown:'Chưa xác minh'};
   const list=create('ul','provider-results');list.id='providerResults';
   const notice=create('p','helper');notice.setAttribute('role','status');
   const retry=btn('Kiểm tra lại',check,'secondary','refresh');retry.id='providerRetry';
@@ -47,6 +48,12 @@ function openProviderDiagnostics(){
       const badge=create('span','provider-result-badge',labels[item.dataset.state]||'Đang kiểm tra');
       header.append(heading,badge);item.append(header);
       if(result?.detail)item.append(create('p','',result.detail));
+      if(id==='muse'&&!pending&&(item.dataset.state==='unreachable'||item.dataset.state==='login_required')){
+        item.append(btn('Mở cửa sổ đăng nhập Muse Web',async()=>{
+          try{await call('mcp_launch');notice.textContent='Đã mở cửa sổ https://muse.ai/. Đăng nhập xong hãy bấm Kiểm tra lại.';}
+          catch(e){warn(e);}
+        },'secondary','external'));
+      }
       return item;
     }));
   }
@@ -73,10 +80,17 @@ function openProviderDiagnostics(){
   void check();
 }
 $('bridgeCheck').onclick=async()=>{
-  if(isBusy()||!state.path)return;
+  if(isBusy())return;
   writing=true;controls();$('bridgeLabel').textContent='Đang kiểm tra…';
   try{await call('mcp_status');updateBridgeLabel('success');}
   catch(e){updateBridgeLabel('error');warn(e);}
+  finally{writing=false;controls();}
+};
+$('bridgeLaunch').onclick=async()=>{
+  if(isBusy())return;
+  writing=true;controls();
+  try{await call('mcp_launch');notify('Đã mở cửa sổ Muse Web (https://muse.ai/). Đăng nhập xong hãy bấm Kiểm tra kết nối.');}
+  catch(e){warn(e);}
   finally{writing=false;controls();}
 };
 
@@ -108,12 +122,15 @@ for(let i=0;i<19;i++){
 function updateBridgeLabel(tone){
   // Show the result of the last explicit operation, never infer login from the bridge.
   const label=$('bridgeLabel');label.dataset.tone=tone;
-  label.textContent=tone==='success'?'Bridge phản hồi':'Không kết nối được';
+  label.textContent=tone==='success'?'Đã sẵn sàng':'Chưa đăng nhập / chưa mở';
 }
 function renderRoutes(){
   const cfg=state.settings, rows=route().map((key,i)=>{
-    const model=key==='gemini'?(state.leadWorker?'Neon High / Medium':geminiLabel(cfg.gemini)):
-      key==='spark'?'API tính phí':cfg[key]?.replace(/^claude-sonnet-(\d+)-(\d+)-([a-z]+)$/i,(_,v,m,level)=>'Sonnet '+v+'.'+m+' · '+level[0].toUpperCase()+level.slice(1))||'Mặc định CLI';
+    const acc=activeAccount(key);
+    const accTag=acc&&acc.id!=='default'?' · '+acc.label:'';
+    const baseModel=key==='gemini'?(acc?.kind==='gemini_api_key'?(acc.model||'Gemini API'):state.leadWorker?'Neon High / Medium':geminiLabel(cfg.gemini)):
+      key==='muse'?'muse.ai · Tích hợp':key==='spark'?'API tính phí':key==='codex'?(acc?.kind==='api_key'?(acc.model||'API')+' · API tính phí':acc?.kind==='oauth'?(acc.model||'ChatGPT OAuth'):codexApiActive()?(state.codexAuth.model||cfg.codex||'Mặc định CLI')+' · API tính phí':cfg.codex||'Mặc định CLI'):acc?.kind==='claude_cli'?(acc.model||'Claude Code CLI'):cfg[key]?.replace(/^claude-sonnet-(\d+)-(\d+)-([a-z]+)$/i,(_,v,m,level)=>'Sonnet '+v+'.'+m+' · '+level[0].toUpperCase()+level.slice(1))||'Mặc định CLI';
+    const model=baseModel+accTag;
     return {key,model,percent:state.quotas[key]?.percent??null,first:i===0};
   });
   const signature=JSON.stringify(rows);
@@ -127,7 +144,7 @@ function renderRoutes(){
     const name=create('strong','',names[key]);
     const sub=create('small','ellipsis',model);sub.title=key==='claude'&&cfg[key]?cfg[key]:model;
     line.append(name,sub);row.append(logo,line);
-    if(first)row.append(create('span','lead-flag','Ưu tiên'));
+    if(first)row.append(create('span','lead-flag',isRoomMode()?'Phòng':'Ưu tiên'));
     if(percent!=null){
       const pct=create('small','route-percent',percent+'%');
       pct.classList.toggle('low',percent<10);pct.title='Hạn mức còn lại theo CLI';row.append(pct);
@@ -166,12 +183,33 @@ function renderPlanOverview(newPlan=false){
     jump.append(number,labels);list.append(jump);
   });
 }
+function renderRoomPanel(){
+  const box=$('roomInfo');if(!box)return;
+  const visible=!flowActive&&isRoomMode();
+  box.hidden=!visible;
+  if(!visible)return;
+  const list=$('roomMembers');list.replaceChildren();
+  const active=roomMembers();
+  for(const key of roomAll){
+    const on=active.includes(key);
+    const row=create('button','ins-option');
+    row.type='button';row.setAttribute('role','switch');row.setAttribute('aria-checked',String(on));
+    row.disabled=isBusy();
+    row.onclick=()=>toggleRoomMember(key);
+    const name=create('span','room-member-name');
+    name.append(svg(key,16),create('span','',names[key]));
+    row.append(name,create('span','toggle'));
+    list.append(row);
+  }
+  $('switchRoomHandoff').setAttribute('aria-checked',String(!!state.room?.autoHandoff));
+}
 function renderInspector(){
   $('projectPlan').setAttribute('aria-current',flowActive?'page':'false');
-  $('planOverview').hidden=$('bridgeInfo').hidden=!state.path;
+  $('planOverview').hidden=!state.path;
+  $('bridgeInfo').hidden=!state.path&&!route().includes('muse');
   $('switchLead').hidden=flowActive;
   for(const id of ['routingInfo','usageInfo'])$(id).hidden=flowActive;
-  renderRoutes();
+  renderRoutes();renderRoomPanel();
   for(const [id,on] of [['switchFallback',state.settings.fallback],['switchLead',state.leadWorker]]){
     $(id).setAttribute('aria-checked',String(!!on));
   }

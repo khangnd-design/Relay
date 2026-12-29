@@ -33,6 +33,7 @@
     <div id="recent" class="scroll"></div>
     <div class="rail-foot">
       <button class="navbtn" id="providerCheck" hidden><i data-i="monitor"></i>Kiểm tra kết nối</button>
+      <button class="navbtn" id="accountsBtn" data-lock title="Đăng nhập và chuyển đổi nhiều tài khoản cho từng agent"><i data-i="users"></i>Tài khoản</button>
       <button class="navbtn" id="quota" title="Xem hạn mức và sức khỏe dịch vụ"><i data-i="route"></i>Hạn mức</button>
       <button class="navbtn" id="settings" data-lock><i data-i="settings"></i>Cài đặt</button>
       <button data-i="keyboard" title="Phím tắt (Ctrl+/)" id="keys"></button>
@@ -68,6 +69,7 @@
           </div>
         </div>
         <div id="slashMenu" hidden class="popover scroll" role="listbox" aria-label="Lệnh nhanh và nhắc ngữ cảnh"></div>
+        <div id="handoffBar" hidden role="region" aria-label="Đề xuất điều hướng"></div>
         <div id="composer">
           <div class="composer-bar" aria-label="Ngữ cảnh hội thoại">
             <button id="ctxFolder" data-lock aria-haspopup="true" title="Chọn thư mục dự án (Ctrl+O)"></button>
@@ -106,6 +108,11 @@
         <div class="section-head"><h3>Thứ tự model</h3><button id="routeEdit" data-lock aria-haspopup="true">Thay đổi</button></div>
         <div id="routeList" aria-label="Thứ tự chuyển model"></div>
       </section>
+      <section id="roomInfo" hidden>
+        <h3>Thành viên phòng chat</h3>
+        <div id="roomMembers"></div>
+        <button class="ins-option" role="switch" id="switchRoomHandoff" data-lock title="Tự chạy model kế tiếp khi một AI giao việc bằng @tên:">Tự điều hướng (@model)<span class="toggle"></span></button>
+      </section>
       <section id="routeOptions">
         <h3>Điều phối</h3>
         <button class="ins-option" role="switch" id="switchFallback" data-lock>Tự chuyển model<span class="toggle"></span></button>
@@ -118,8 +125,8 @@
         <div class="usage-count"><span id="usageCount"></span><button id="inspectCompact" data-lock hidden>Nén</button></div>
       </section>
       <section id="bridgeInfo" hidden>
-        <h3>Kết nối Orchestrator</h3>
-        <button id="bridgeCheck" data-lock title="Kiểm tra kết nối Muse Bridge"><i data-i="muse" data-size="21"></i><span>Muse Bridge<small id="bridgeLabel">Kiểm tra kết nối</small></span><i data-i="refresh" data-size="14" class="end"></i></button>
+        <div class="section-head"><h3>Muse Web · muse.ai</h3><button id="bridgeLaunch" data-lock title="Mở cửa sổ trình duyệt Muse Web để đăng nhập">Đăng nhập Muse</button></div>
+        <button id="bridgeCheck" data-lock title="Kiểm tra trạng thái đăng nhập Muse Web"><i data-i="muse" data-size="21"></i><span>Muse Web<small id="bridgeLabel">Kiểm tra kết nối</small></span><i data-i="refresh" data-size="14" class="end"></i></button>
       </section>
     </div>
   </aside>

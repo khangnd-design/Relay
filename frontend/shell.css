@@ -35,7 +35,7 @@
 #rail .conv-item[aria-current=true] {background:var(--hover)}
 #rail .project-item {font-size:12.8px}
 #rail .rail-foot {display:grid;grid-template-columns:1fr 32px;gap:1px;padding-top:8px}
-#rail :is(#quota,#providerCheck) {grid-column:1 / -1}
+#rail :is(#quota,#providerCheck,#accountsBtn) {grid-column:1 / -1}
 #providerResults {list-style:none;display:grid;gap:8px;margin:14px 0 0;padding:0}
 .provider-result {border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .provider-result-head,.provider-result-head strong {display:flex;align-items:center;gap:8px}
@@ -43,9 +43,31 @@
 .provider-result-head strong {font-size:13.5px;color:var(--ink)}
 .provider-result-head i {color:var(--accent)}
 .provider-result p {margin-top:5px;font-size:12px}
+.provider-result button {margin-top:8px}
 .provider-result-badge {font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--raised);color:var(--text)}
 .provider-result[data-state=ready] .provider-result-badge {color:var(--success)}
-.provider-result:is([data-state=missing],[data-state=login_required],[data-state=unreachable]) .provider-result-badge {color:var(--danger)}
+.provider-result:is([data-state=missing],[data-state=login_required],[data-state=invalid_key],[data-state=unreachable]) .provider-result-badge {color:var(--danger)}
+.codex-api-status:not(:empty) {margin-top:12px;padding:8px 10px;background:var(--raised);border-radius:8px}
+.codex-api-status[data-state=ready] {color:var(--success)}
+.codex-api-status:is([data-state=invalid_key],[data-state=missing],[data-state=forbidden]) {color:var(--danger)}
+.acc-tabs {display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+.acc-tab {display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:var(--strip);color:var(--muted);font-size:12.5px}
+.acc-tab[aria-selected=true] {background:var(--selected);border-color:var(--accent);color:var(--ink);font-weight:550}
+.acc-count {font-size:11px;padding:1px 5px;border-radius:99px;background:var(--raised);color:var(--muted)}
+.acc-list {display:grid;gap:8px;margin:10px 0 14px}
+.acc-row {border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--strip)}
+.acc-row[data-active=true] {border-color:color-mix(in srgb,var(--accent) 55%,var(--edge));background:color-mix(in srgb,var(--selected) 45%,var(--surface))}
+.acc-head {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.acc-title {display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink)}
+.acc-kind {font-size:11px;padding:2px 6px;border-radius:6px;background:var(--raised);color:var(--muted)}
+.acc-active {font-size:11px;padding:2px 7px;border-radius:6px;background:var(--selected);color:var(--accent);font-weight:550}
+.acc-actions {display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.acc-actions button {font-size:12px;padding:4px 9px;min-height:28px}
+.acc-status {margin-top:6px;font-size:12px;color:var(--muted)}
+.acc-status[data-state=ready] {color:var(--success)}
+.acc-status:is([data-state=invalid_key],[data-state=login_required],[data-state=missing],[data-state=unreachable]) {color:var(--danger)}
+.acc-form {border-top:1px solid var(--line);padding-top:12px;margin-top:12px;display:grid;gap:8px}
+.acc-form h4 {margin:0;font-size:13px;color:var(--ink)}
 #rail .rail-foot .navbtn {min-height:32px}
 #quota.active:after {content:'';background:var(--danger);width:6px;height:6px;margin-left:auto;border-radius:50%}
 #toolbar,.inspect-head {border-bottom:1px solid var(--line);gap:4px;padding-inline:14px}
@@ -110,13 +132,14 @@
 #routingInfo {border-top:none}
 #inspector h3 {margin:0;color:var(--muted);font-size:12px;font-weight:550;letter-spacing:.01em}
 .section-head,.usage-count {display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:12px;color:var(--muted)}
-#routeEdit,#inspectCompact {font-size:11.5px;color:var(--accent);margin:-4px -6px;padding:4px 6px;min-height:24px}
+#routeEdit,#inspectCompact,#bridgeLaunch {font-size:11.5px;color:var(--accent);margin:-4px -6px;padding:4px 6px;min-height:24px}
 #routeList,#planList {margin-top:12px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .route-step,#bridgeCheck,.jump-task {display:flex;align-items:center;gap:10px;text-align:left;position:relative;min-width:0}
 .route-step:not(:last-child):before {content:'';position:absolute;left:15px;top:calc(50% + 16px);height:calc(100% - 17px);border-left:1px dashed var(--edge)}
 .route-logo {width:31px;height:31px;border-radius:10px;background:var(--raised);border:1px solid var(--edge)}
 .route-step[data-provider=gemini] .route-logo {background:color-mix(in srgb,var(--accent) 12%,var(--rail));border-color:color-mix(in srgb,var(--accent) 22%,var(--rail))}
 .route-step[data-provider=claude] .route-logo {background:color-mix(in srgb,#ef8856 10%,var(--rail));border-color:color-mix(in srgb,#ef8856 20%,var(--rail))}
+.route-step[data-provider=muse] .route-logo {background:color-mix(in srgb,#57d8e6 12%,var(--rail));border-color:color-mix(in srgb,#57d8e6 24%,var(--rail))}
 .route-label {display:grid;grid-template-columns:minmax(0,1fr);min-width:0;flex:1;gap:1px}
 .route-label strong,#bridgeCheck,.plan-label {font-size:13px;color:var(--ink);font-weight:550}
 .route-label small,#bridgeCheck small,#planList small {display:block;font-size:11.5px;font-weight:400;color:var(--muted)}
@@ -125,7 +148,13 @@
 .route-percent {font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .route-percent.low,#bridgeCheck [data-tone=error] {color:var(--danger)}
 #bridgeCheck [data-tone=success] {color:var(--success)}
-#routeOptions h3,#bridgeInfo h3 {margin-bottom:8px}
+#routeOptions h3,#roomInfo h3,#bridgeInfo .section-head {margin-bottom:8px}
+#roomMembers {display:grid;gap:2px;margin-bottom:6px}
+.room-member-name {display:flex;align-items:center;gap:8px;min-width:0}
+#handoffBar {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;padding:9px 12px;border-radius:13px;background:var(--surface);border:1px solid var(--edge);font-size:12.5px;color:var(--text)}
+#handoffBar[hidden] {display:none}
+#handoffBar .handoff-text {flex:1;min-width:180px;line-height:1.4}
+#handoffBar .handoff-actions {display:flex;gap:6px;margin-left:auto}
 #routeOptions {padding-bottom:13px}
 .ins-option {justify-content:space-between;width:calc(100% + 14px);padding:7px;margin-inline:-7px;min-height:33px;font-size:12.5px}
 .ins-option .toggle {width:27px;height:16px;padding:3px;background:var(--control)}

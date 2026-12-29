@@ -1,10 +1,14 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod accounts;
 mod app;
+mod codex_auth;
 mod diagnostics;
 mod git;
 mod muse;
+mod muse_bridge;
 mod providers;
+mod room;
 mod skill_scoring;
 mod skills;
 mod spark;
@@ -144,6 +148,7 @@ fn run() -> Result<(), String> {
     };
     let fixture = has("--self-test");
     let custom = value("--data-dir");
+    let isolated_webview = fixture || custom.is_some();
     let temp = if fixture && custom.is_none() {
         Some(tempfile::tempdir().map_err(util::err)?)
     } else {
@@ -230,7 +235,7 @@ fn run() -> Result<(), String> {
         })
         .on_window_event(move |window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                if !runtime_for_close.exiting.load(Ordering::SeqCst) {
+                if window.label() == "main" && !runtime_for_close.exiting.load(Ordering::SeqCst) {
                     api.prevent_close();
                     if let Some(webview) = window.get_webview_window("main") {
                         let _ = webview.eval("window.relayClose && window.relayClose()");
@@ -239,17 +244,27 @@ fn run() -> Result<(), String> {
             }
         })
         .setup(move |host| {
+            if !fixture {
+                muse_bridge::init(
+                    host.handle().clone(),
+                    base.clone(),
+                    host.state::<Arc<App>>().exiting.clone(),
+                );
+            }
             let config = host
                 .config()
                 .app
                 .windows
                 .first()
                 .ok_or("Missing main window configuration")?;
-            tauri::WebviewWindowBuilder::from_config(host, config)?
+            let mut builder = tauri::WebviewWindowBuilder::from_config(host, config)?
                 .on_navigation(|url| {
                     url.as_str() == "about:blank" || local_navigation(url.scheme(), url.host_str())
-                })
-                .build()?;
+                });
+            if isolated_webview {
+                builder = builder.data_directory(base.join("webview"));
+            }
+            builder.build()?;
             if let Some(path) = report.clone() {
                 let handle = host.handle().clone();
                 let runtime = host.state::<Arc<App>>().inner().clone();

@@ -36,6 +36,7 @@ window.RelayIcon = (() => {
     x:'<path d="M6 6l12 12M18 6 6 18"/>',
     check:'<path d="m4 12 5.5 5.5L20 6.5"/>',
     chat:'<path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-5 3v-4a3 3 0 0 1-1-2V7a3 3 0 0 1 3-3Z"/>',
+    users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5a4.5 4.5 0 0 1 4.5 4.5"/>',
     split:'<rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M13 4v16M16.5 8h1.7m-1.7 3h1.7"/>',
     codex:'<path d="M5.7 17.9a5 5 0 0 1-1.5-8.5 5.2 5.2 0 0 1 4.7-3.3 6.3 6.3 0 0 1 11.5 3.4 5.3 5.3 0 0 1-2.9 9H7.8" stroke-width="1.95"/><path d="m7.6 10.1 3 2.8-3 2.7m5-1h3.3" stroke-width="1.95"/>',
     gemini:'<path fill="currentColor" stroke="none" d="M12 .5C10.7 7.7 7.7 10.7.5 12c7.2 1.3 10.2 4.3 11.5 11.5C13.3 16.3 16.3 13.3 23.5 12 16.3 10.7 13.3 7.7 12 .5Z"/>',

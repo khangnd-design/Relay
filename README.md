@@ -6,7 +6,7 @@ Relay is a Windows AI chat router and project orchestrator. The desktop runtime 
 
 Open dist/Relay.exe for the portable application, or use dist/Relay-setup.exe for the Windows installer. Microsoft Edge WebView2 Runtime is required. The installer can download it when it is missing.
 
-Relay uses your existing CLI sign-ins. Check the service you intend to use before starting work.
+Relay uses your existing CLI sign-ins by default. For Codex with an API key, open **Cài đặt → Kết nối Codex**. Keep the default OpenAI URL or enter the HTTPS base URL and model name for your Responses-compatible provider. Paste a key issued for that URL and select **Lưu và kiểm tra** to read `GET <base URL>/models`. Select **Chạy thử model** to send one short test through `codex exec` and verify `POST <base URL>/responses`. This requires Codex CLI and may incur provider charges. The API profile is encrypted for the current Windows user. Select **Quay về ChatGPT** to remove it from Relay and reuse the CLI sign-in.
 
 Open **Kiểm tra kết nối** in the sidebar to check Codex, Antigravity and Muse Bridge together, even before opening a project. Relay reads account and local Bridge status without sending a chat prompt. Follow the instruction beside any service and select **Kiểm tra lại** to refresh the result.
 

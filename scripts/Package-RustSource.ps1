@@ -1,9 +1,11 @@
+param([switch]$SideBySide)
 $ErrorActionPreference = 'Stop'
 $root = [System.IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'rust-source-manifest.json') -Raw | ConvertFrom-Json
 if (-not $manifest -or @($manifest | Select-Object -Unique).Count -ne $manifest.Count) { throw 'Invalid source manifest' }
 Add-Type -AssemblyName System.IO.Compression
-$dist = [System.IO.Directory]::CreateDirectory((Join-Path $root 'dist')).FullName
+$outputDir = if ($SideBySide) { 'dist/updated' } else { 'dist' }
+$dist = [System.IO.Directory]::CreateDirectory((Join-Path $root $outputDir)).FullName
 $temporary = Join-Path $dist ([System.IO.Path]::GetRandomFileName())
 try {
     $stream = [System.IO.File]::Open($temporary, [System.IO.FileMode]::CreateNew)

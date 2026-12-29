@@ -1,4 +1,4 @@
-param([switch]$BundleInstaller, [switch]$SkipTests)
+param([switch]$BundleInstaller, [switch]$SkipTests, [switch]$SideBySide)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Push-Location -LiteralPath $root
@@ -11,7 +11,8 @@ try {
         & cargo test --manifest-path src-tauri/Cargo.toml --locked
         if ($LASTEXITCODE -ne 0) { throw 'Rust tests failed' }
     }
-    $dist = [System.IO.Directory]::CreateDirectory((Join-Path $root 'dist')).FullName
+    $outputDir = if ($SideBySide) { 'dist/updated' } else { 'dist' }
+    $dist = [System.IO.Directory]::CreateDirectory((Join-Path $root $outputDir)).FullName
     if ($BundleInstaller) {
         & npm ci --ignore-scripts --no-audit --no-fund
         if ($LASTEXITCODE -ne 0) { throw 'Installer dependencies failed' }
@@ -25,7 +26,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Rust release build failed' }
     }
     Copy-Item -LiteralPath 'src-tauri/target/release/relay.exe' -Destination (Join-Path $dist 'Relay.exe') -Force
-    & (Join-Path $PSScriptRoot 'Package-RustSource.ps1')
+    & (Join-Path $PSScriptRoot 'Package-RustSource.ps1') -SideBySide:$SideBySide
     $exeHash = (Get-FileHash -LiteralPath (Join-Path $dist 'Relay.exe') -Algorithm SHA256).Hash
     $zipHash = (Get-FileHash -LiteralPath (Join-Path $dist 'Relay-source.zip') -Algorithm SHA256).Hash
     $template = [System.IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Verify-RustRelay.template.ps1'))
@@ -33,5 +34,5 @@ try {
     [System.IO.File]::WriteAllText((Join-Path $dist 'Verify-Relay.ps1'), $verifier)
     & (Join-Path $dist 'Verify-Relay.ps1')
     if ($LASTEXITCODE -ne 0) { throw 'Packaged application verification failed' }
-    Write-Output "Created dist/Relay.exe and dist/Relay-source.zip with SHA256 $exeHash"
+    Write-Output "Created $outputDir/Relay.exe and $outputDir/Relay-source.zip with SHA256 $exeHash"
 } finally { Pop-Location }

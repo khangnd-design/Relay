@@ -331,7 +331,7 @@ async function runNeon(mode,payload){
       :'Neon sẽ nhận mục tiêu, ghi chú và bản bàn giao dự án để lập kế hoạch (chế độ Chỉ đọc).';
   const fallbackNote=state.settings.fallback?' Nếu gặp hạn mức trên một CLI, Relay có thể tự chuyển sang CLI dự phòng và giữ ngữ cảnh.':'';
   if(!await ask(mode==='review'?'Nhờ Neon kiểm tra?':replace?'Thay kế hoạch hiện tại?':'Chạy Orchestrator cho dự án?',
-    message+fallbackNote+(replace?' Kế hoạch cũ sẽ được thay thế khi kế hoạch mới sẵn sàng.':''),
+    message+fallbackNote+((autoExec||state.settings.fallback)?codexBillingNote():'')+(replace?' Kế hoạch cũ sẽ được thay thế khi kế hoạch mới sẵn sàng.':''),
     mode==='plan'?(autoExec?'Bắt đầu':'Lập kế hoạch'):'Kiểm tra'))return;
   sending=true;controls();
   try{
@@ -345,7 +345,7 @@ async function runCodexStep(index){
   if(isBusy()||!state.path)return;
   const skills=selectedSkills.get(taskKey(index))||[];
   const wtNote=useTaskWorktree(index)?' trên nhánh Git Worktree cách ly':' trực tiếp trong thư mục dự án';
-  if(!await ask('Chạy Codex cho việc '+(index+1)+'?','Codex sẽ đọc và có thể sửa tệp'+wtNote+', kèm ngữ cảnh các vòng trước và skill tự động theo ngữ cảnh'+(skills.length?' (+ '+skills.length+' skill đã ghim)':'')+'.','Chạy Codex'))return;
+  if(!await ask('Chạy Codex cho việc '+(index+1)+'?','Codex sẽ đọc và có thể sửa tệp'+wtNote+', kèm ngữ cảnh các vòng trước và skill tự động theo ngữ cảnh'+(skills.length?' (+ '+skills.length+' skill đã ghim)':'')+'.'+codexBillingNote(),'Chạy Codex'))return;
   sending=true;controls();
   try{
     autoChain=null;
@@ -358,7 +358,7 @@ async function runPair(index){
   const skills=selectedSkills.get(taskKey(index))||[];
   const orderText=pairLead==='muse'?'Muse đề xuất → Codex thực thi → Muse phản biện → Codex tinh chỉnh':'Codex thực thi → Muse phản biện → Codex tinh chỉnh';
   const extras=(useTaskWorktree(index)?' · Git Worktree cách ly':'')+(pairFallback?' · Dự phòng CLI khi hết hạn mức':'');
-  if(!await ask('Bắt đầu đồng luyện Muse ↔ Codex?','Quy trình: '+orderText+' (tối đa '+pairCycles+' vòng, dừng sớm khi [ĐẠT] rồi tự chuyển sang Neon kiểm tra)'+extras+'.\n\nRelay kiểm tra Muse Bridge (127.0.0.1:8787) và lược bỏ thông tin nhạy cảm trước khi gửi sang Muse.','Bắt đầu đồng luyện'))return;
+  if(!await ask('Bắt đầu đồng luyện Muse ↔ Codex?','Quy trình: '+orderText+' (tối đa '+pairCycles+' vòng, dừng sớm khi [ĐẠT] rồi tự chuyển sang Neon kiểm tra)'+extras+'.\n\nRelay kiểm tra Muse Bridge (127.0.0.1:8787) và lược bỏ thông tin nhạy cảm trước khi gửi sang Muse.'+codexBillingNote(),'Bắt đầu đồng luyện'))return;
   sending=true;controls();
   try{
     autoChain={active:true,fallbackApproved:!!state.settings.fallback};

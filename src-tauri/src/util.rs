@@ -43,9 +43,17 @@ pub fn short(s: &str, n: usize) -> String {
         .chain(chars[chars.len() - (n - m - head)..].iter())
         .collect()
 }
+pub fn looks_like_api_key(value: &str) -> bool {
+    value
+        .trim()
+        .get(..3)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("sk-"))
+}
+
 pub fn redact(s: &str) -> String {
     static PATTERNS: OnceLock<Vec<(Regex, &'static str)>> = OnceLock::new();
     let rules=PATTERNS.get_or_init(||vec![
+        (Regex::new(r"(?i)\bsk-[a-z0-9_-]*\*{3,}[a-z0-9_-]*").unwrap(),"[đã ẩn]"),
         (Regex::new(r"(?s)-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|$)").unwrap(),"[đã ẩn]"),
         (Regex::new(r"(?i)\b(Bearer|Basic)([ \t]+)[A-Za-z0-9_./+=-]{10,}").unwrap(),"$1$2[đã ẩn]"),
         (Regex::new(r#"(?im)(\b(?:[A-Za-z0-9_-]{0,80}api[_-]?key|[A-Za-z0-9_-]{0,80}access[_-]?key(?:[_-]?id)?|[A-Za-z0-9_-]{0,80}secret|[A-Za-z0-9_-]{0,80}[_-]token|token|[A-Za-z0-9_-]{0,80}(?:password|passwd|pwd))\b["']?[ \t]*[:=][ \t]*)(?:"[^"\n]+"|'[^'\n]+'|[A-Za-z0-9_./+=@%-]{8,})"#).unwrap(),"$1[đã ẩn]"),
@@ -54,6 +62,15 @@ pub fn redact(s: &str) -> String {
         r.replace_all(&out, *to).into_owned()
     })
 }
+#[cfg(test)]
+#[test]
+fn hides_masked_codex_key() {
+    assert_eq!(
+        redact("Incorrect API key provided: sk-demo********1234."),
+        "Incorrect API key provided: [đã ẩn]."
+    );
+}
+
 pub fn clean(path: &str, s: &str, n: usize) -> String {
     let mut out = redact(s).replace('\0', "");
     for p in [path, &std::env::var("USERPROFILE").unwrap_or_default()] {
@@ -289,6 +306,8 @@ pub fn export_file(base: &Path, path: &Path, data: &str) -> R<()> {
                 "settings.json",
                 "theme.txt",
                 "lead_worker.txt",
+                "room.json",
+                "accounts.json",
                 "spark.json",
             ]
             .contains(&name.as_str()))
